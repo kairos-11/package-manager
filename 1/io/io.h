@@ -8,16 +8,16 @@
 #include <iostream>
 #include <limits>
 
-std::string readline(std::istream& is);
+std::string readLine(std::istream& is);
 
-int readint(std::istream& in);
+int readInt(std::istream& is);
 
-double readdouble(std::istream& in);
+double readDouble(std::istream& is);
 
 void process_error(std::istream& is);
 
 template <typename amogus>
-amogus readval(std::istream& is) {
+amogus readVal(std::istream& is) {
     amogus res;
     is >> res;
 

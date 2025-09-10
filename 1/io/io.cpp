@@ -20,7 +20,7 @@ void process_error(std::istream &is) {
     }
 }
 
-int readint(std::istream& is) {
+int readInt(std::istream& is) {
     int res;
     is >> res;
 
@@ -32,7 +32,7 @@ int readint(std::istream& is) {
     return res;
 }
 
-double readdouble(std::istream& is) {
+double readDouble(std::istream& is) {
     double res;
     is >> res;
 
@@ -44,7 +44,7 @@ double readdouble(std::istream& is) {
     return res;
 }
 
-std::string readline(std::istream& is) {
+std::string readLine(std::istream& is) {
     std::string res;
     std::getline(is, res);
 

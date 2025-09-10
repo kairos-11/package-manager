@@ -17,8 +17,8 @@ void show_menu() {
 }
 
 void find_student(const std::unordered_map<ns::student, ns::student>& students, const std::string& note_name) {
-    ns::student key{note_name, "", "", 0};
-    if (auto it = students.find(key); it != students.end()) {
+    const ns::student key{note_name};
+    if (const auto it = students.find(key); it != students.end()) {
         std::cout << it->second.to_java_props();
     } else {
         std::cout << "nf" << std::endl;

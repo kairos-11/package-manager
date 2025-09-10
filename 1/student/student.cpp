@@ -22,16 +22,16 @@ namespace ns {
     student student::input_from_console() {
         student student;
         std::cout << "\nnote name: ";
-        student.note_name = readline(std::cin);
+        student.note_name = readLine(std::cin);
 
         std::cout << "name: ";
-        student.name = readline(std::cin);
+        student.name = readLine(std::cin);
 
         std::cout << "group: ";
-        student.group = readline(std::cin);
+        student.group = readLine(std::cin);
 
         std::cout << "grade: ";
-        student.grade = readval<double>(std::cin);
+        student.grade = readVal<double>(std::cin);
 
         return student;
     }
@@ -75,19 +75,20 @@ namespace ns {
             std::for_each(std::istream_iterator<std::string>(ss),
                          std::istream_iterator<std::string>(),
                          [&result](const std::string& line) {
-                size_t dot = line.find('.');
-                size_t eq = line.find('=');
+                const size_t dot = line.find('.');
+                const size_t eq = line.find('=');
 
                 if (dot == std::string::npos || eq == std::string::npos) {
                     throw std::invalid_argument("Invalid input " + line);
                 }
 
-                std::string key = line.substr(dot + 1, eq - dot - 1);
-                std::string value = line.substr(eq + 1);
+                const std::string key = line.substr(dot + 1, eq - dot - 1);
+                const std::string value = line.substr(eq + 1);
 
                 if (key == "name") {
                     result.name = value;
                     result.note_name = line.substr(0, dot);
+
                 } else if (key == "group") {
                     result.group = value;
                 } else if (key == "grade") {
@@ -114,7 +115,8 @@ namespace ns {
         if (str == nullptr || len == 0) {
             throw std::invalid_argument("Invalid input");
         }
-        std::string new_str(str, len);
+
+        const std::string new_str(str, len);
         return input_from_java_props(new_str);
     }
 

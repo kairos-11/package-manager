@@ -14,7 +14,7 @@ namespace ns {
 
         student() = default;
 
-        student(std::string note, std::string n, std::string g, double gr)
+        explicit student(std::string note, std::string n="", std::string g="", double gr = 0.0)
             : note_name(std::move(note)), name(std::move(n)), group(std::move(g)), grade(gr) {}
 
         void printData() const;
