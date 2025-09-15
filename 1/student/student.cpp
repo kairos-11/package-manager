@@ -38,8 +38,8 @@ namespace ns {
 
     std::string student::to_java_props() const {
         return std::format("\n{0}.name={1}\n{0}.group={2}\n{0}.grade={3:.2f}\n",
-            this->note_name, this->name,
-            this->group, static_cast<double>(this->grade));
+            note_name, name,
+            group, static_cast<double>(grade));
     }
 
     const char* student::to_java_props(const char*) const {
@@ -121,6 +121,6 @@ namespace ns {
     }
 
     bool student::operator==(const student& other) const {
-        return this->note_name == other.note_name;
+        return note_name == other.note_name;
     }
 }
