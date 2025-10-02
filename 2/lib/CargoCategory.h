@@ -5,14 +5,16 @@
 #ifndef INC_2_CARGOCATEGORY_H
 #define INC_2_CARGOCATEGORY_H
 
-
+/**
+ * @brief enum Класс для хранения категории груза.
+ */
 enum class CargoCategory {
-    Empty,
-    Pieces,
-    Bulk,
-    Liquids,
-    Gases,
-    Hazardous
+    Empty,          ///< Пустой
+    Pieces,         ///< Штучный
+    Bulk,           ///< Насыпной
+    Liquids,        ///< Жидкости
+    Gases,          ///< Газы
+    Hazardous       ///< Опасный
 };
 
 
