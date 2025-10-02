@@ -9,6 +9,9 @@
 #include <iostream>
 
 
+
+Container::Container(): name("unknown"), weight(0.0), volume(0.0), maxVolume(0.0), category(CargoCategory::Empty) {}
+
 Container::Container(const double weight, const double volume):
         name("unknown"),
         weight(weight),
@@ -165,15 +168,9 @@ Container& operator>>(Container& from, Container& to) {
                 throw std::invalid_argument("first container is empty");
         }
         const double density = from.getDensity();
-        std::cout << density << std::endl;
         const double free_volume = to.getMaxVolume() - to.getVolume();
-        std::cout << free_volume << std::endl;
         const double delta = (free_volume * density < from.getWeight()) ? free_volume * density : from.getWeight();
-        std::cout << delta << std::endl;
         from.setWeight(from.getWeight() - delta);
-        std::cout << from.getWeight() << std::endl;
-        std::cout << from.getVolume() - delta / density << std::endl;
-        std::cout << from.getVolume()<< std::endl;
         from.setVolume(from.getVolume() - delta / density);
         to.setWeight(to.getWeight() + delta);
         to.setVolume(to.getVolume() + delta/density);
