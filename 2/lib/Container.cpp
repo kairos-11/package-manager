@@ -168,12 +168,12 @@ Container& operator>>(Container& from, Container& to) {
                 throw std::invalid_argument("first container is empty");
         }
         const double density = from.getDensity();
-        const double free_volume = to.getMaxVolume() - to.getVolume();
-        const double delta = (free_volume * density < from.getWeight()) ? free_volume * density : from.getWeight();
-        from.setWeight(from.getWeight() - delta);
-        from.setVolume(from.getVolume() - delta / density);
-        to.setWeight(to.getWeight() + delta);
-        to.setVolume(to.getVolume() + delta/density);
+        const double free_volume = to.maxVolume - to.volume;
+        const double delta = (free_volume * density < from.weight) ? free_volume * density : from.weight;
+        from.weight -= delta;
+        from.volume -= delta / density;
+        to.weight += delta;
+        to.volume += delta/density;
 
         return to;
 }
@@ -193,11 +193,11 @@ std::istream &operator>>(std::istream &is, Container &container) {
                 return is;
         }
         try {
-                container.setName(name);
-                container.setMaxVolume(maxVolume);
-                container.setWeight(weight);
-                container.setVolume(volume);
-                container.setCategory(static_cast<CargoCategory>(categoryInt));
+                container.name = name;
+                container.maxVolume = maxVolume;
+                container.weight = weight;
+                container.volume = volume;
+                container.category = static_cast<CargoCategory>(categoryInt);
         } catch (...) {
                 is.setstate(std::ios::failbit);
         }

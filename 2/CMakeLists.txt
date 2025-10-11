@@ -17,6 +17,7 @@ add_executable(prog
         main.cpp
         cli/cli.cpp
         io/io.cpp
+        lib/Container.cpp
 )
 
 # @brief Подключение заголовочных файлов
