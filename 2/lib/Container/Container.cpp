@@ -50,7 +50,7 @@ Container::Container(const std::string& name, const double weight, const double 
         }
 }
 
-std::ostream &Container::print(std::ostream &os) {
+std::ostream &Container::print(std::ostream &os) const {
         os << std::format("name: {}\nmax volume: {}\nloaded volume: {}\nweight: {}\ncargo category: {}",
                 name, maxVolume, volume, weight, static_cast<int>(category));
         return os;
@@ -109,18 +109,18 @@ Container& Container::setCategory(const CargoCategory category) {
         return *this;
 }
 
-double Container::reloadWeight(Container &other, double weight) {
-        if (this->category != other.getCategory() && other.category != CargoCategory::Empty) {
-                throw std::invalid_argument("u can reload a cargo to a container with the same category and the same name");
-        } else if (weight < 0) {
+double Container::reloadWeight(Container &other, const double weight) {
+        if (category != CargoCategory::Empty && name != other.getName()) {
+                throw std::invalid_argument("u can only read from a container with the same name");
+        } if (weight < 0) {
                 throw std::invalid_argument("given weight must be positive");
-        } else if (this->category == CargoCategory::Hazardous) {
+        } if (this->category == CargoCategory::Hazardous) {
                 throw std::invalid_argument("u can reload only non hazardous cargos");
-        } else if (this->name != other.getName()) {
+        } if (this->name != other.getName()) {
                 throw std::invalid_argument("u can reload a cargo to a container with the same category and the same name");
-        } else if (other.getVolume() == other.getMaxVolume()) {
+        } if (other.getVolume() == other.getMaxVolume()) {
                 throw std::invalid_argument("second container is already full");
-        } else if (this->weight < weight) {
+        } if (this->weight < weight) {
                 throw std::invalid_argument("rest weight after operation must be non negative");
         }
 
@@ -130,7 +130,7 @@ double Container::reloadWeight(Container &other, double weight) {
         this->weight -= delta;
         this->volume -= delta / density;
         other.setWeight(other.getWeight() + delta);
-        other.setVolume(other.getVolume() - delta/density);
+        other.setVolume(other.getVolume() + delta/density);
 
         return this->weight;
 }
@@ -138,10 +138,12 @@ double Container::reloadWeight(Container &other, double weight) {
 double Container::addWeight(const double weight) {
         if (weight < 0) {
                 throw std::invalid_argument("weight must be positive");
-        } else if (volume == maxVolume) {
+        } if (volume == maxVolume && !isVolumeZero()) {
                 throw std::invalid_argument("container is already full");
         }
+
         const double density = getDensity() == 0 ? 1 : getDensity();
+        if (isVolumeZero()) { maxVolume = weight; }
         const double delta_volume = maxVolume >= volume + weight / density ? weight / density : maxVolume - volume;
 
         if (category == CargoCategory::Empty) {
@@ -156,15 +158,16 @@ double Container::addWeight(const double weight) {
 }
 
 Container& operator>>(Container& from, Container& to) {
+        if (from.category != CargoCategory::Empty && from.name != to.getName()) {
+                throw std::invalid_argument("u can only read from a container with the same name");
+        }
         if (from.category != to.getCategory() && to.category != CargoCategory::Empty) {
                 throw std::invalid_argument("u can reload a cargo to a container with the same category and the same name");
-        } else if (from.category == CargoCategory::Hazardous) {
+        } if (from.category == CargoCategory::Hazardous) {
                 throw std::invalid_argument("u can reload only non hazardous cargos");
-        } else if (from.name != to.getName()) {
-                throw std::invalid_argument("u can reload a cargo to a container with the same category and the same name");
-        } else if (to.getVolume() == to.getMaxVolume()) {
+        } if (to.getVolume() == to.getMaxVolume()) {
                 throw std::invalid_argument("second container is already full");
-        } else if (from.isWeightZero()) {
+        } if (from.isWeightZero()) {
                 throw std::invalid_argument("first container is empty");
         }
         const double density = from.getDensity();
@@ -174,6 +177,11 @@ Container& operator>>(Container& from, Container& to) {
         from.volume -= delta / density;
         to.weight += delta;
         to.volume += delta/density;
+
+        if (to.category == CargoCategory::Empty) {
+                to.category = from.category;
+                to.name = from.name;
+        }
 
         return to;
 }
@@ -202,4 +210,8 @@ std::istream &operator>>(std::istream &is, Container &container) {
                 is.setstate(std::ios::failbit);
         }
         return is;
+}
+
+std::ostream &operator<<(std::ostream &os, const Container &c) {
+        return c.print(os);
 }

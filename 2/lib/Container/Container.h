@@ -58,7 +58,9 @@ public:
      * @param os Поток вывода.
      * @return Ссылка на поток вывода.
      */
-    std::ostream& print(std::ostream& os);
+    std::ostream& print(std::ostream& os) const;
+
+    friend std::ostream& operator<<(std::ostream& os, const Container& c);
 
     /// Проверяет, равен ли вес нулю.
     bool isWeightZero() const { return std::abs(weight) < std::numeric_limits<double>::epsilon(); };

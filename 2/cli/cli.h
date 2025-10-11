@@ -1,87 +1,27 @@
-//
-// Created by kairos on 10/2/25.
-//
-
 #ifndef INC_2_CLI_H
 #define INC_2_CLI_H
 
-#include <vector>
-#include "../lib/Container.h"
+#include "../lib/Train/Train.h"
 
-/**
- * @brief Класс CLI реализует консольный интерфейс управления контейнерами.
- *
- * Позволяет создавать контейнеры, выводить список, добавлять вес,
- * перегружать содержимое между контейнерами и получать подробную информацию.
- */
 class CLI {
 private:
-    /**
-     * @brief Список всех контейнеров, созданных пользователем.
-     */
-    std::vector<Container> containers;
+    Train train;
 
-    /**
-     * @brief Очищает буфер ввода после использования std::cin.
-     */
     static void clearInputBuffer();
-
-    /**
-     * @brief Отображает главное меню доступных действий.
-     */
     static void showMenu();
 
-    /**
-     * @brief Создаёт новый контейнер, запрашивая данные у пользователя.
-     */
-    void createContainer();
-
-    /**
-     * @brief Выводит список всех контейнеров.
-     */
-    void showAll();
-
-    /**
-     * @brief Ввод контейнера в формате: name weight volume maxVolume category.
-     *
-     * Добавляет контейнер в список, если данные корректны.
-     */
-    void inputContainer();
-
-    /**
-     * @brief Перегружает содержимое из одного контейнера в другой.
-     *
-     * Может выбросить std::invalid_argument, если контейнеры несовместимы
-     * (разные категории, разные имена, или контейнер-приёмник уже заполнен).
-     */
-    void reload();
-
-    /**
-     * @brief Добавляет вес к существующему контейнеру.
-     *
-     * Может выбросить std::invalid_argument, если превышен объём
-     * или введён отрицательный вес.
-     */
+    void createTrain();
+    void addContainer();
+    void removeContainer();
+    void showAll() const;
+    void showContainerInfo();
     void addWeight();
-
-    /**
-     * @brief Выводит детальную информацию о выбранном контейнере.
-     */
-    void showInfo();
+    void reload();
+    void minimizeTrain();
+    void ensureSafety();
 
 public:
-    /**
-     * @brief Конструктор по умолчанию.
-     *
-     * Создаёт пустой CLI без контейнеров.
-     */
     CLI() = default;
-
-    /**
-     * @brief Запускает основной цикл программы.
-     *
-     * Отображает меню и обрабатывает команды пользователя до выхода.
-     */
     void run();
 };
 
