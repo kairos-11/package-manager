@@ -15,7 +15,6 @@ SET(CMAKE_CXX_STANDARD_REQUIRED ON)
 # @brief Добавление исполняемых файлов
 add_executable(prog
         main.cpp
-        lib/Container.cpp
         cli/cli.cpp
         io/io.cpp
 )
@@ -28,7 +27,7 @@ target_include_directories(prog PRIVATE
 )
 
 # @brief Компиляционные флаги
-target_compile_options(container_app PRIVATE
+target_compile_options(prog PRIVATE
         -Wall
         -Wextra
         -pedantic
