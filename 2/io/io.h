@@ -38,7 +38,7 @@ amogus readVal(std::istream& is) {
         process_error(is);
         is >> res;
     }
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    is.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // ← is, не cin!
     return res;
 }
 

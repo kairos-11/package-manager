@@ -1,6 +1,5 @@
 #include "cli.h"
 #include "../io/io.h"
-#include "../lib/Container.h"
 #include <iostream>
 #include <limits>
 
@@ -12,115 +11,155 @@ void CLI::clearInputBuffer() {
 }
 
 void CLI::showMenu() {
-    cout << "\n==== MENU ====" << endl;
-    cout << "1. create new container" << endl;
-    cout << "2. list all containers" << endl;
-    cout << "3. input manually with istream" << endl;
-    cout << "4. reload from one container to another" << endl;
-    cout << "5. add weight to container" << endl;
-    cout << "6. show info" << endl;
-    cout << "7. exit" << endl;
-    cout << "choose option: ";
+    cout << "\n==== TRAIN MENU ====\n";
+    cout << "1. Create train\n";
+    cout << "2. Add container to train\n";
+    cout << "3. Remove container from train\n";
+    cout << "4. Show all containers\n";
+    cout << "5. Show info about a container\n";
+    cout << "6. Add weight to container\n";
+    cout << "7. Reload cargo between containers\n";
+    cout << "8. Minimize train\n";
+    cout << "9. Ensure safety (hazardous separation)\n";
+    cout << "10. Exit\n";
+    cout << "Choose option: ";
 }
 
-void CLI::createContainer() {
-    cout << "\n--- creation of new container ---" << endl;
-    cout << "enter cargos name: ";
+void CLI::createTrain() {
+    cout << "\n--- Train creation ---\n";
+    cout << "Enter max train weight: ";
+    const double maxW = readDouble(cin);
+    cout << "Enter max cargo volume per container: ";
+    const double maxV = readDouble(cin);
+
+    try {
+        train = Train(maxW, maxV);
+        cout << "Train created successfully!\n";
+    } catch (const exception &e) {
+        cout << "Error: " << e.what() << "\n";
+    }
+}
+
+void CLI::addContainer() {
+    cout << "\n--- Add container ---\n";
+    cout << "Enter cargo name: ";
     string name; getline(cin, name);
 
-    cout << "enter weight: ";
-    const double weight = readDouble(cin);
-    cout << "enter volume: ";
-    const double volume = readDouble(cin);
-    cout << "enter max volume: ";
-    const double maxVolume = readDouble(cin);
-    cout << "choose cargos category (0-Empty, 1-Pieces, 2-Bulk, 3-Liquids, 4-Gases, 5-Hazardous): ";
-    const int categoryInt = readInt(cin);
+    cout << "Enter weight: ";
+    const double w = readDouble(cin);
+    cout << "Enter volume: ";
+    const double v = readDouble(cin);
+    cout << "Enter max volume: ";
+    const double mv = readDouble(cin);
+    cout << "Choose category (0-Empty, 1-Pieces, 2-Bulk, 3-Liquids, 4-Gases, 5-Hazardous): ";
+    int cat = readInt(cin);
 
     try {
-        const Container c(name, weight, volume, maxVolume, static_cast<CargoCategory>(categoryInt));
-        containers.push_back(c);
-        cout << "Container created!" << endl;
+        const Container c(name, w, v, mv, static_cast<CargoCategory>(cat));
+        train += c;
+        cout << "Container added!\n";
     } catch (const exception &e) {
-        cout << "Error: " << e.what() << endl;
+        cout << "Error: " << e.what() << "\n";
     }
 }
 
-void CLI::showAll() {
-    cout << "\n--- Containors list ---" << endl;
-    if (containers.empty()) {
-        cout << "no containors." << endl;
-        return;
-    }
-    for (size_t i = 0; i < containers.size(); i++) {
-        cout << i << ") ";
-        containers[i].print(cout) << endl;
-    }
-}
-
-void CLI::inputContainer() {
-    cout << "\nEnter container (name weigt volume max_volume category):" << endl;
-    if (Container c; cin >> c) {
-        containers.push_back(c);
-        cout << "container created!" << endl;
-    } else {
-        cout << "input error!" << endl;
-        clearInputBuffer();
-    }
-}
-
-void CLI::reload() {
-    if (containers.size() < 2) {
-        cout << "need atleast 2 containers!" << endl;
-        return;
-    }
+void CLI::removeContainer() {
     showAll();
-    cout << "source: "; int i1; cin >> i1; clearInputBuffer();
-    cout << "dest: "; int i2; cin >> i2; clearInputBuffer();
-    cout << "weight for reloading: "; double w; cin >> w; clearInputBuffer();
+    cout << "Enter container index to remove: ";
+    const int idx = readInt(cin);
 
     try {
-        containers[i1].reloadWeight(containers[i2], w);
-        cout << "success!" << endl;
+        train.remove(idx);
+        cout << "Container removed!\n";
     } catch (const exception &e) {
-        cout << "error: " << e.what() << endl;
+        cout << "Error: " << e.what() << "\n";
+    }
+}
+
+void CLI::showAll() const {
+    cout << "\n--- Train contents ---\n";
+    cout << train << endl;
+}
+
+void CLI::showContainerInfo() {
+    cout << "\n--- Container info ---\n";
+    showAll();
+    cout << "Enter container index: ";
+    const int idx = readInt(cin);
+
+    try {
+        train[idx].print(cout) << endl;
+        cout << "Density: " << train[idx].getDensity() << endl;
+    } catch (const exception &e) {
+        cout << "Error: " << e.what() << "\n";
     }
 }
 
 void CLI::addWeight() {
     showAll();
-    cout << "choose container: "; int i; cin >> i; clearInputBuffer();
-    cout << "add weight: "; double w; cin >> w; clearInputBuffer();
+    cout << "Choose container index: ";
+    const int i = readInt(cin);
+    cout << "Enter weight to add: ";
+    const double w = readDouble(cin);
 
     try {
-        containers[i].addWeight(w);
-        cout << "weight added!" << endl;
+        train[i].addWeight(w);
+        cout << "Weight added!\n";
     } catch (const exception &e) {
-        cout << "error: " << e.what() << endl;
+        cout << "Error: " << e.what() << "\n";
     }
 }
 
-void CLI::showInfo() {
+void CLI::reload() {
     showAll();
-    cout << "choose container: "; int i; cin >> i; clearInputBuffer();
-    cout << "\n--- info ---" << endl;
-    containers[i].print(cout) << endl;
-    cout << "density: " << containers[i].getDensity() << endl;
+    cout << "Source container index: ";
+    const int from = readInt(cin);
+    cout << "Destination container index: ";
+    const int to = readInt(cin);
+    cout << "Weight to reload: ";
+    const double w = readDouble(cin);
+
+    try {
+        train[from].reloadWeight(train[to], w);
+        cout << "Reload successful!\n";
+    } catch (const exception &e) {
+        cout << "Error: " << e.what() << "\n";
+    }
+}
+
+void CLI::minimizeTrain() {
+    try {
+        train.minimizeTrain();
+        cout << "Train minimized (merged similar cargos)!\n";
+    } catch (const exception &e) {
+        cout << "Error: " << e.what() << "\n";
+    }
+}
+
+void CLI::ensureSafety() {
+    try {
+        train.ensureSafety();
+        cout << "Train rearranged safely!\n";
+    } catch (const exception &e) {
+        cout << "Error: " << e.what() << "\n";
+    }
 }
 
 void CLI::run() {
     while (true) {
         showMenu();
-        switch (int choice = readInt(std::cin)) {
-            case 1: createContainer(); break;
-            case 2: showAll(); break;
-            case 3: inputContainer(); break;
-            case 4: reload(); break;
-            case 5: addWeight(); break;
-            case 6: showInfo(); break;
-            case 7: cout << "exiting..." << endl; return;
-            default: cout << "wrong input!" << endl;
+        switch (readInt(cin)) {
+            case 1: createTrain(); break;
+            case 2: addContainer(); break;
+            case 3: removeContainer(); break;
+            case 4: showAll(); break;
+            case 5: showContainerInfo(); break;
+            case 6: addWeight(); break;
+            case 7: reload(); break;
+            case 8: minimizeTrain(); break;
+            case 9: ensureSafety(); break;
+            case 10: cout << "Exiting...\n"; return;
+            default: cout << "Invalid input!\n"; break;
         }
-
     }
 }
