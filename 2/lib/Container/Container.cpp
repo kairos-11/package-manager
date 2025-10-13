@@ -110,14 +110,12 @@ Container& Container::setCategory(const CargoCategory category) {
 }
 
 double Container::reloadWeight(Container &other, const double weight) {
-        if (category != CargoCategory::Empty && name != other.getName()) {
+        if (other.category != CargoCategory::Empty && name != other.getName()) {
                 throw std::invalid_argument("u can only read from a container with the same name");
         } if (weight < 0) {
                 throw std::invalid_argument("given weight must be positive");
         } if (this->category == CargoCategory::Hazardous) {
                 throw std::invalid_argument("u can reload only non hazardous cargos");
-        } if (this->name != other.getName()) {
-                throw std::invalid_argument("u can reload a cargo to a container with the same category and the same name");
         } if (other.getVolume() == other.getMaxVolume()) {
                 throw std::invalid_argument("second container is already full");
         } if (this->weight < weight) {
@@ -200,15 +198,16 @@ std::istream &operator>>(std::istream &is, Container &container) {
                 is.setstate(std::ios::failbit);
                 return is;
         }
-        try {
-                container.name = name;
-                container.maxVolume = maxVolume;
-                container.weight = weight;
-                container.volume = volume;
+
+
+        container.name = name;
+        container.maxVolume = maxVolume;
+        container.weight = weight;
+        container.volume = volume;
+        if (categoryInt > 0 && categoryInt < 7)
                 container.category = static_cast<CargoCategory>(categoryInt);
-        } catch (...) {
-                is.setstate(std::ios::failbit);
-        }
+        else
+                container.category = CargoCategory::Hazardous;
         return is;
 }
 

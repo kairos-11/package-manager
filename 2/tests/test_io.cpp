@@ -160,3 +160,36 @@ TEST(IOTest, ReadLine_AfterFailedRead) {
     const auto result = readLine(input);
     EXPECT_EQ(result, "Hello");
 }
+
+TEST(IOTest, ReadLine_BadStream_Throws) {
+    std::istringstream input("data");
+    input.setstate(std::ios::badbit);
+    EXPECT_THROW(readLine(input), std::runtime_error);
+}
+
+TEST(IOTest, ReadLine_EofStream_Throws) {
+    std::istringstream input("");
+    std::string dummy;
+    std::getline(input, dummy);
+    EXPECT_TRUE(input.eof());
+    EXPECT_THROW(readLine(input), std::runtime_error);
+}
+
+TEST(IOTest, ReadLine_InternalProcessError_ReadsNextLine) {
+    std::istringstream input("not_a_number\nHello after\n");
+
+    int tmp;
+    input >> tmp;
+    EXPECT_TRUE(input.fail());
+
+    std::streambuf* orig_cerr = std::cerr.rdbuf();
+    std::ostringstream cerr_capture;
+    std::cerr.rdbuf(cerr_capture.rdbuf());
+
+    const auto result = readLine(input);
+
+    std::cerr.rdbuf(orig_cerr);
+
+    EXPECT_EQ(result, "Hello after");
+    EXPECT_NE(cerr_capture.str().find("Invalid input"), std::string::npos);
+}

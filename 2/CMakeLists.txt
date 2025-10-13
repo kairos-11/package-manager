@@ -19,27 +19,27 @@ set(LIB_HEADERS
 )
 
 # === Основная программа ===
-#add_executable(prog
-#        main.cpp
-#        cli/cli.cpp
-#        io/io.cpp
-#        ${LIB_SOURCES}
-#)
-#
-#target_include_directories(prog PRIVATE
-#        lib
-#        cli
-#        io
-#)
-#
-#target_compile_options(prog PRIVATE
-#        -Wall
-#        -Wextra
-#        -pedantic
-#)
+add_executable(prog
+        main.cpp
+        cli/cli.cpp
+        io/io.cpp
+        ${LIB_SOURCES}
+)
+
+target_include_directories(prog PRIVATE
+        lib
+        cli
+        io
+)
+
+target_compile_options(prog PRIVATE
+        -Wall
+        -Wextra
+        -pedantic
+)
 
 # === Тесты ===
-find_package(GTest QUIET)  # QUIET — не падать, если нет gtest
+find_package(GTest QUIET)
 
 if(GTest_FOUND)
 
@@ -48,6 +48,7 @@ if(GTest_FOUND)
             tests/test_train.cpp
             ${LIB_SOURCES}
             tests/test_io.cpp
+            tests/test_vector.cpp
             io/io.cpp
     )
 

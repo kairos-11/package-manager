@@ -41,6 +41,16 @@ TEST(TrainConstructorTest, SingleContainerConstructor_InvalidWeight) {
     EXPECT_THROW(Train(c, 100.0, 30.0), std::invalid_argument);
 }
 
+TEST(TrainConstructorTest, SingleContainerConstructor_NegativeWeight) {
+    const auto c = Container("Sand", 150.0, 20.0, 30.0, CargoCategory::Bulk);
+    EXPECT_THROW(Train(c, -100.0, 30.0), std::invalid_argument);
+}
+
+TEST(TrainConstructorTest, SingleContainerConstructor_NegativeVolume) {
+    const auto c = Container("Sand", 150.0, 20.0, 30.0, CargoCategory::Bulk);
+    EXPECT_THROW(Train(c, 100.0, -30.0), std::invalid_argument);
+}
+
 TEST(TrainConstructorTest, SingleContainerConstructor_InvalidVolume) {
     const auto c = Container("Sand", 100.0, 40.0, 40.0, CargoCategory::Bulk);
     EXPECT_THROW(Train(c, 200.0, 30.0), std::invalid_argument);
@@ -61,6 +71,20 @@ TEST(TrainConstructorTest, VectorConstructor_TotalWeightExceeds) {
     EXPECT_THROW(Train(containers, 100.0, 20.0), std::invalid_argument);
 }
 
+TEST(TrainConstructorTest, VectorConstructor_NegativeWeight) {
+    MyVector<Container> containers;
+    containers.push_back(Container("A", 60.0, 10.0, 20.0, CargoCategory::Pieces));
+    containers.push_back(Container("B", 50.0, 15.0, 20.0, CargoCategory::Bulk));
+    EXPECT_THROW(Train(containers, -100.0, 20.0), std::invalid_argument);
+}
+
+TEST(TrainConstructorTest, VectorConstructor_NegativeVolume) {
+    MyVector<Container> containers;
+    containers.push_back(Container("A", 60.0, 10.0, 20.0, CargoCategory::Pieces));
+    containers.push_back(Container("B", 50.0, 15.0, 20.0, CargoCategory::Bulk));
+    EXPECT_THROW(Train(containers, 100.0, -20.0), std::invalid_argument);
+}
+
 TEST(TrainConstructorTest, VectorConstructor_VolumeExceeds) {
     MyVector<Container> containers;
     containers.push_back(Container("A", 50.0, 25.0, 25.0, CargoCategory::Pieces));
@@ -74,6 +98,14 @@ TEST(TrainOperatorTest, IndexOperator) {
     EXPECT_EQ(train[0].getName(), "Test");
     EXPECT_THROW(train[1], std::out_of_range);
 }
+
+TEST(TrainOperatorTest, ConstIndexOperatore) {
+    const auto container = Container("Test", 10.0, 5.0, 20.0, CargoCategory::Pieces);
+    const Train train(container, 100.0, 20.0);
+    EXPECT_EQ(train[0].getName(), "Test");
+    EXPECT_THROW(train[1], std::out_of_range);
+}
+
 
 TEST(TrainOperatorTest, PlusEquals_Valid) {
     Train train(100.0, 20.0);
@@ -102,9 +134,12 @@ TEST(TrainOperatorTest, CopyAssignment) {
     Train train2(50.0, 10.0);
     train2 = train1;
 
+    train1 = train1;
+
     EXPECT_DOUBLE_EQ(train2.getMaxTrainWeight(), 100.0);
     EXPECT_EQ(train2.getContainersCount(), 1);
     EXPECT_EQ(train2[0].getName(), "A");
+    EXPECT_EQ(train1[0].getName(), "A");
 }
 
 TEST(TrainOperatorTest, MoveAssignment) {
@@ -136,6 +171,18 @@ TEST(TrainMethodTest, Remove_InvalidIndex) {
     EXPECT_THROW(train.remove(5), std::invalid_argument);
 }
 
+TEST(TrainMethodTest, Remove_IndexEqualToSize) {
+    Train train(100.0, 20.0);
+    train += Container("A", 10.0, 5.0, 20.0, CargoCategory::Pieces);
+    EXPECT_THROW(train.remove(1), std::invalid_argument);
+}
+
+TEST(TrainMethodTest, Remove_IndexGreaterThanSize) {
+    Train train(100.0, 20.0);
+    train += Container("A", 10.0, 5.0, 20.0, CargoCategory::Pieces);
+    EXPECT_THROW(train.remove(2), std::invalid_argument);
+}
+
 TEST(TrainMethodTest, GetSumWeight) {
     Train train(100.0, 20.0);
     train += Container("A", 10.0, 5.0, 20.0, CargoCategory::Pieces);
@@ -152,10 +199,21 @@ TEST(TrainMethodTest, GetMassCenter) {
     EXPECT_TRUE(DoubleNear(center, 1.0));
 }
 
+TEST(TrainMethodTest, GetMassCenter_EmptyTrain_Throws) {
+    const Train train(100.0, 20.0);
+    EXPECT_THROW(train.getMassCenter(), std::invalid_argument);
+}
+
 TEST(TrainMethodTest, GetMassCenter_EmptyTrain) {
     const Train train(100.0, 20.0);
 
     EXPECT_ANY_THROW(train.getMassCenter());
+}
+
+TEST(TrainMethodTest, GetMassCenter_NoWeightTrain) {
+    Train train(100.0, 20.0);
+    train += Container("A", 0.0, 0.0, 20.0, CargoCategory::Pieces);
+    EXPECT_DOUBLE_EQ(train.getMassCenter(), 0.5);
 }
 
 TEST(TrainMethodTest, SetMaxTrainWeight_Valid) {
@@ -171,6 +229,12 @@ TEST(TrainMethodTest, SetMaxTrainWeight_TooSmall) {
     EXPECT_THROW(train.setMaxTrainWeight(40.0), std::invalid_argument);
 }
 
+TEST(TrainMethodTest, SetMaxTrainWeight_Negative) {
+    Train train(100.0, 20.0);
+    train += Container("A", 50.0, 10.0, 20.0, CargoCategory::Pieces);
+    EXPECT_THROW(train.setMaxTrainWeight(-40.0), std::invalid_argument);
+}
+
 TEST(TrainMethodTest, SetMaxCargoVolume_Valid) {
     Train train(100.0, 20.0);
     train += Container("A", 50.0, 10.0, 20.0, CargoCategory::Pieces);
@@ -184,6 +248,17 @@ TEST(TrainMethodTest, SetMaxCargoVolume_TooSmall) {
     EXPECT_THROW(train.setMaxCargoVolume(10.0), std::invalid_argument);
 }
 
+TEST(TrainMethodTest, SetMaxCargoVolume_Negative) {
+    Train train(100.0, 20.0);
+    EXPECT_THROW(train.setMaxCargoVolume(-1.0), std::invalid_argument);
+}
+
+TEST(TrainMethodTest, SetMaxCargoVolume_WithOverfilledContainer) {
+    Train train(100.0, 30.0);
+    train += Container("Sand", 50.0, 25.0, 30.0, CargoCategory::Bulk);
+    EXPECT_THROW(train.setMaxCargoVolume(20.0), std::invalid_argument);
+}
+
 // ТЕСТЫ ЛОГИКИ
 
 TEST(TrainMinimizeTest, MinimizeTrain_SimpleMerge) {
@@ -195,7 +270,7 @@ TEST(TrainMinimizeTest, MinimizeTrain_SimpleMerge) {
     train.minimizeTrain();
     const size_t after = train.getContainersCount();
 
-    EXPECT_LT(after, before); // должно уменьшиться
+    EXPECT_LT(after, before);
     EXPECT_TRUE(DoubleNear(train[0].getWeight(), 25.0));
     EXPECT_TRUE(DoubleNear(train[0].getVolume(), 12.5));
 }
@@ -225,6 +300,20 @@ TEST(TrainMinimizeTest, MinimizeTrain_EmptyContainersRemoved) {
     EXPECT_EQ(after, 1);
     EXPECT_FALSE(train[0].isWeightZero());
 }
+
+TEST(TrainMinimizeTest, MinimizeTrain_InvalidReloadThrows) {
+    Train train(100.0, 20.0);
+    train += Container("Sand", 10.0, 5.0, 20.0, CargoCategory::Bulk);
+    train += Container("Gravel", 15.0, 7.5, 20.0, CargoCategory::Bulk);
+
+    Container& c = train[0];
+    c.setName("DifferentName");
+
+    train.minimizeTrain();
+    EXPECT_EQ(train.getContainersCount(), 2);
+}
+
+
 
 TEST(TrainSafetyTest, EnsureSafety_NoHazardous) {
     Train train(100.0, 20.0);
@@ -281,7 +370,78 @@ TEST(TrainSafetyTest, EnsureSafety_ThreeHazardous) {
     EXPECT_EQ(train[6].getCategory(), CargoCategory::Hazardous);
 }
 
-// ТЕСТЫ ВВОДА/ВЫВОДА
+TEST(TrainSafetyTest, EnsureSafety_HazardWithManySafe) {
+    Train train(200.0, 50.0);
+    train += Container("H1", 10.0, 5.0, 20.0, CargoCategory::Hazardous);
+    train += Container("S1", 10.0, 5.0, 20.0, CargoCategory::Bulk);
+    train += Container("S2", 10.0, 5.0, 20.0, CargoCategory::Pieces);
+    train += Container("H2", 10.0, 5.0, 20.0, CargoCategory::Hazardous);
+
+    train.ensureSafety();
+
+    EXPECT_EQ(train.getContainersCount(), 4);
+    EXPECT_EQ(train[0].getCategory(), CargoCategory::Hazardous);
+    EXPECT_EQ(train[1].getCategory(), CargoCategory::Bulk);
+    EXPECT_EQ(train[2].getCategory(), CargoCategory::Pieces);
+    EXPECT_EQ(train[3].getCategory(), CargoCategory::Hazardous);
+}
+
+TEST(TrainSafetyTest, EnsureSafety_HazardNoSafeBetween) {
+    Train train(200.0, 50.0);
+    train += Container("H1", 10.0, 5.0, 20.0, CargoCategory::Hazardous);
+    train += Container("H2", 10.0, 5.0, 20.0, CargoCategory::Hazardous);
+    train += Container("H3", 10.0, 5.0, 20.0, CargoCategory::Hazardous);
+
+    train.ensureSafety();
+
+    EXPECT_GT(train.getContainersCount(), 3);
+
+    for (size_t i = 0; i < train.getContainersCount(); ++i) {
+        auto cat = train[i].getCategory();
+        if (cat == CargoCategory::Hazardous) {
+            continue;
+        }
+        EXPECT_EQ(cat, CargoCategory::Empty);
+    }
+}
+
+
+TEST(TrainSafetyTest, EnsureSafety_RemainingSafeAddedAtEnd) {
+    Train train(200.0, 50.0);
+    train += Container("H1", 10.0, 5.0, 20.0, CargoCategory::Hazardous);
+    train += Container("S1", 10.0, 5.0, 20.0, CargoCategory::Bulk);
+    train += Container("S2", 10.0, 5.0, 20.0, CargoCategory::Bulk);
+    train += Container("S3", 10.0, 5.0, 20.0, CargoCategory::Pieces);
+    train += Container("H2", 10.0, 5.0, 20.0, CargoCategory::Hazardous);
+
+    train.ensureSafety();
+
+    EXPECT_GE(train.getContainersCount(), 5);
+    EXPECT_EQ(train[train.getContainersCount() - 1].getCategory(), CargoCategory::Pieces);
+}
+
+TEST(TrainSafetyTest, EnsureSafety_HazardWithOneSafe) {
+    Train train(200.0, 50.0);
+    train += Container("H1", 10.0, 5.0, 20.0, CargoCategory::Hazardous);
+    train += Container("S1", 10.0, 5.0, 20.0, CargoCategory::Bulk);
+    train += Container("H2", 10.0, 5.0, 20.0, CargoCategory::Hazardous);
+    train += Container("H3", 10.0, 5.0, 20.0, CargoCategory::Hazardous);
+
+    train.ensureSafety();
+
+    EXPECT_GT(train.getContainersCount(), 3);
+    EXPECT_EQ(train[0].getCategory(), CargoCategory::Hazardous);
+}
+
+TEST(TrainSafetyTest, EnsureSafety_HazardOnlyOne) {
+    Train train(100.0, 20.0);
+    train += Container("Acid", 10.0, 5.0, 20.0, CargoCategory::Hazardous);
+    train.ensureSafety(); // не должно ничего менять
+    EXPECT_EQ(train.getContainersCount(), 1);
+    EXPECT_EQ(train[0].getCategory(), CargoCategory::Hazardous);
+}
+
+
 
 TEST(TrainIOTest, OutputStream) {
     Train train(100.0, 20.0);
@@ -342,7 +502,7 @@ TEST(TrainIOTest, OperatorInput_StateUnchangedOnFailure) {
     std::istringstream input(
         "1000.0 50.0 2\n"
         "Sand 100.0 20.0 30.0 2\n"
-        "Gravel abc 25.0 30.0 2\n"  // ошибка во втором контейнере
+        "Gravel abc 25.0 30.0 2\n"
     );
 
     input >> train;
@@ -356,7 +516,36 @@ TEST(TrainIOTest, OperatorInput_StateUnchangedOnFailure) {
     }
 }
 
-// ТЕСТЫ КОПИРОВАНИЯ И ПЕРЕМЕЩЕНИЯ
+TEST(TrainIOTest, OperatorInput_NegativeValues) {
+    Train original(500.0, 25.0);
+    original += Container("Original", 100.0, 10.0, 20.0, CargoCategory::Bulk);
+
+    Train train = original;
+
+    std::istringstream input(
+        "-1000.0 50.0 2\n"
+    );
+
+    input >> train;
+
+    EXPECT_TRUE(input.fail());
+}
+
+TEST(TrainIOTest, OperatorInput_FailOnInvalidStreamState) {
+    std::istringstream input("");
+    input.setstate(std::ios::failbit);
+    Train train;
+    input >> train;
+    EXPECT_TRUE(input.fail());
+}
+
+TEST(TrainIOTest, OperatorInput_FailOnEOF) {
+    std::istringstream input("");
+    Train train;
+    input >> train;
+    EXPECT_TRUE(input.fail());
+}
+
 TEST(TrainCopyMoveTest, CopyConstructor) {
     Train train1(100.0, 20.0);
     train1 += Container("Test", 10.0, 5.0, 20.0, CargoCategory::Pieces);
