@@ -65,6 +65,18 @@ TEST(ContainerConstructorTest, FullConstructor_InvalidNameEmpty) {
     EXPECT_THROW(Container("", 10.0, 5.0, 10.0, CargoCategory::Bulk), std::invalid_argument);
 }
 
+TEST(ContainerConstructorTest, FullConstructor_NegativeWeight) {
+    EXPECT_THROW(Container("a", -10.0, 5.0, 10.0, CargoCategory::Bulk), std::invalid_argument);
+}
+
+TEST(ContainerConstructorTest, FullConstructor_NegativeVolume) {
+    EXPECT_THROW(Container("a", 10.0, -5.0, 10.0, CargoCategory::Bulk), std::invalid_argument);
+}
+
+TEST(ContainerConstructorTest, FullConstructor_WeightXorVolumeZeros) {
+    EXPECT_THROW(Container("a", 0.0, 5.0, 10.0, CargoCategory::Bulk), std::invalid_argument);
+}
+
 // Тесты для методов
 TEST(ContainerMethodTest, GetDensity) {
     const Container c("Water", 1000.0, 1.0, 2.0, CargoCategory::Liquids);
@@ -131,16 +143,41 @@ TEST(ContainerMethodTest, ReloadWeight_Valid) {
     EXPECT_DOUBLE_EQ(to.getWeight(), 4.0);
 }
 
+TEST(ContainerMethodTest, ReloadWeight_NegativeArgument) {
+    Container from("Sand", 10.0, 5.0, 10.0, CargoCategory::Bulk);
+    Container to("Sand", 0.0, 0.0, 10.0, CargoCategory::Empty);
+
+    EXPECT_THROW(from.reloadWeight(to, -4.0), std::invalid_argument);
+}
+
 TEST(ContainerMethodTest, ReloadWeight_HazardousNotAllowed) {
     Container from("Acid", 10.0, 5.0, 10.0, CargoCategory::Hazardous);
     Container to("Acid", 0.0, 0.0, 10.0, CargoCategory::Empty);
     EXPECT_THROW(from.reloadWeight(to, 2.0), std::invalid_argument);
 }
 
+TEST(ContainerMethodTest, ReloadWeight_AlreadyFull) {
+    Container from("A", 10.0, 5.0, 10.0, CargoCategory::Pieces);
+    Container to("A", 10.0, 10.0, 10.0, CargoCategory::Pieces);
+    EXPECT_THROW(from.reloadWeight(to, 2.0), std::invalid_argument);
+}
+
+TEST(ContainerMethodTest, ReloadWeight_NegativeResult) {
+    Container from("A", 10.0, 5.0, 10.0, CargoCategory::Pieces);
+    Container to("A", 1.0, 1.0, 10.0, CargoCategory::Pieces);
+    EXPECT_THROW(from.reloadWeight(to, 20.0), std::invalid_argument);
+}
+
 TEST(ContainerMethodTest, ReloadWeight_InvalidName) {
     Container from("Sand", 10.0, 5.0, 10.0, CargoCategory::Bulk);
     Container to("Gravel", 0.0, 0.0, 10.0, CargoCategory::Bulk);
     EXPECT_THROW(from.reloadWeight(to, 2.0), std::invalid_argument);
+}
+
+TEST(ContainerMethodTest, ReloadWeight_InvalidNameButEmpty) {
+    Container from("Sand", 10.0, 5.0, 10.0, CargoCategory::Bulk);
+    Container to("AMOGUS", 0.0, 0.0, 10.0, CargoCategory::Empty);
+    EXPECT_EQ(from.reloadWeight(to, 2.0), 8.0);
 }
 
 TEST(ContainerMethodTest, AddWeight_Valid) {
@@ -150,8 +187,13 @@ TEST(ContainerMethodTest, AddWeight_Valid) {
     EXPECT_DOUBLE_EQ(c.getVolume(), 7.0);
 }
 
+TEST(ContainerMethodTest, AddWeight_NegativeArgument) {
+    Container c("Sand", 10.0, 5.0, 10.0, CargoCategory::Bulk);
+    EXPECT_THROW(c.addWeight(-4.0), std::invalid_argument);
+}
+
 TEST(ContainerMethodTest, AddWeight_ToEmpty) {
-    Container c; // Empty
+    Container c;
     const double newWeight = c.addWeight(5.0);
     EXPECT_DOUBLE_EQ(newWeight, 5.0);
     EXPECT_DOUBLE_EQ(c.getVolume(), 5.0);
@@ -163,7 +205,6 @@ TEST(ContainerMethodTest, AddWeight_FullContainer) {
     EXPECT_THROW(c.addWeight(1.0), std::invalid_argument);
 }
 
-// Тесты для operator>>
 TEST(ContainerOperatorTest, ReloadOperator_Valid) {
     Container from("Sand", 10.0, 5.0, 10.0, CargoCategory::Bulk);
     Container to("Sand", 0.0, 0.0, 10.0, CargoCategory::Empty);
@@ -182,7 +223,31 @@ TEST(ContainerOperatorTest, ReloadOperator_HazardousNotAllowed) {
     EXPECT_THROW(from >> to, std::invalid_argument);
 }
 
-// Тесты для операторов ввода/вывода
+TEST(ContainerOperatorTest, ReloadOperator_DifferentNames) {
+    Container from("A", 10.0, 5.0, 10.0, CargoCategory::Pieces);
+    Container to("B", 0.0, 0.0, 10.0, CargoCategory::Pieces);
+    EXPECT_THROW(from >> to, std::invalid_argument);
+}
+
+TEST(ContainerOperatorTest, ReloadOperator_DifferentCategories) {
+    Container from("A", 10.0, 5.0, 10.0, CargoCategory::Pieces);
+    Container to("A", 0.0, 0.0, 10.0, CargoCategory::Bulk);
+    EXPECT_THROW(from >> to, std::invalid_argument);
+}
+
+TEST(ContainerOperatorTest, ReloadOperator_AlreadyFull) {
+    Container from("A", 10.0, 5.0, 10.0, CargoCategory::Pieces);
+    Container to("A", 10.0, 10.0, 10.0, CargoCategory::Pieces);
+    EXPECT_THROW(from >> to, std::invalid_argument);
+}
+
+TEST(ContainerOperatorTest, ReloadOperator_EmptySource) {
+    Container from("A", 0.0, 0.0, 10.0, CargoCategory::Pieces);
+    Container to("A", 0.0, 0.0, 10.0, CargoCategory::Pieces);
+    EXPECT_THROW(from >> to, std::invalid_argument);
+}
+
+
 TEST(ContainerIOTest, OutputStream) {
     const Container c("Sand", 100.0, 20.0, 25.0, CargoCategory::Bulk);
     std::ostringstream oss;
@@ -210,7 +275,19 @@ TEST(ContainerIOTest, InputStream_Invalid) {
     EXPECT_TRUE(iss.fail());
 }
 
-// Тесты для граничных случаев
+TEST(ContainerIOTest, InputStream_CatchExceptionSetsFailbit) {
+    std::istringstream iss("Oil 10 5 20 999");
+    Container c;
+
+    iss >> c;
+    EXPECT_EQ(c.getName(), "Oil");
+    EXPECT_DOUBLE_EQ(c.getWeight(), 10.0);
+    EXPECT_DOUBLE_EQ(c.getVolume(), 5.0);
+    EXPECT_DOUBLE_EQ(c.getMaxVolume(), 20.0);
+    EXPECT_EQ(c.getCategory(), CargoCategory::Hazardous);
+}
+
+
 TEST(ContainerEdgeCaseTest, ZeroValues) {
     const Container c(0.0, 0.0);
     EXPECT_TRUE(c.isWeightZero());

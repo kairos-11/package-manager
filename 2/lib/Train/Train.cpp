@@ -229,10 +229,9 @@ Train& Train::minimizeTrain() {
                                 Container* to = group[j];
                                 if (to->getVolume() >= to->getMaxVolume()) continue;
 
-                                try {
+
                                         *from >> *to;
                                         if (from->isWeightZero()) break;
-                                } catch (const std::invalid_argument&){}
                         }
                 }
         }
