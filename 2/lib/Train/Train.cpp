@@ -12,10 +12,9 @@
 #include <map>
 #include <ranges>
 
-Train::Train(): train(), maxTrainWeight(0), maxCargoVolume(0){}
+Train::Train(): maxTrainWeight(0), maxCargoVolume(0){}
 
 Train::Train(const double maxTrainWeight, const double maxCargoVolume):
-        train(),
         maxTrainWeight(maxTrainWeight),
         maxCargoVolume(maxCargoVolume){}
 
@@ -51,12 +50,10 @@ Train::Train(const MyVector<Container> &containers, const double maxTrainWeight,
                 { return sum + c.getWeight(); }) > maxTrainWeight) {
                 throw std::invalid_argument("sumWeight of given containers cannot be larger than maxTrainWeight");
         }
-
-        for (const Container &c: containers) {
-                if (c.getVolume() > maxCargoVolume)
-                        throw std::invalid_argument("container's volume cannot be larger than maxCargoVolume");
-        }
-
+        std::ranges::for_each(containers, [&maxCargoVolume](const Container& c) {
+            if (c.getVolume() > maxCargoVolume)
+                throw std::invalid_argument("container's volume cannot be larger than maxCargoVolume");
+        });
         train = containers;
 }
 
@@ -148,7 +145,7 @@ Train& Train::operator=(Train&& other) noexcept {
         return *this;
 }
 
-Train &Train::remove(const long unsigned index) {
+Train &Train::remove(const size_t index) {
         if (index >= train.size())
                 throw std::invalid_argument("index out of range");
         train.erase(train.begin() + index);
@@ -174,6 +171,9 @@ double Train::getSumWeight() const {
 }
 
 double Train::getMassCenter() const {
+        if (train.empty()){
+                throw std::invalid_argument("Train does not have any containers");
+        }
         double numerator = 0.0;
         for (size_t i = 0; i < train.size(); ++i) {
                 numerator += train[i].getWeight() * (static_cast<double>(i) + 0.5);
@@ -215,14 +215,12 @@ Train& Train::minimizeTrain() {
         }
 
         for (auto &group: groups | std::views::values) {
-                // сортируем по свободному объёму (по убыванию)
                 std::ranges::sort(group, [](const Container* a, const Container* b) {
                     const double freeA = a->getMaxVolume() - a->getVolume();
                     const double freeB = b->getMaxVolume() - b->getVolume();
-                    return freeA > freeB; // больше свободного места — раньше
+                    return freeA > freeB;
                 });
 
-                // теперь переливаем от наименее свободных к наиболее свободным
                 for (size_t i = group.size(); i-- > 0;) {
                         Container* from = group[i];
                         if (from->isWeightZero() || from->isVolumeZero()) continue;
@@ -287,4 +285,40 @@ Train& Train::ensureSafety() {
 
         train = result;
         return *this;
+}
+
+std::istream& operator>>(std::istream& is, Train& train) {
+    double maxTrainWeight, maxCargoVolume;
+    int containers_cnt;
+
+    if (!(is >> maxTrainWeight >> maxCargoVolume >> containers_cnt)) {
+        is.setstate(std::ios::failbit);
+        return is;
+    }
+
+    if (maxTrainWeight < 0 || maxCargoVolume < 0 || containers_cnt < 0) {
+        is.setstate(std::ios::failbit);
+        return is;
+    }
+
+    MyVector<Container> containers;
+    containers.reserve(containers_cnt);
+
+    for (int i = 0; i < containers_cnt; ++i) {
+        Container c;
+        if (!(is >> c)) {
+            is.setstate(std::ios::failbit);
+            return is;
+        }
+        containers.push_back(c);
+    }
+
+    try {
+        Train temp(containers, maxTrainWeight, maxCargoVolume);
+        train = std::move(temp);
+    } catch (...) {
+        is.setstate(std::ios::failbit);
+    }
+
+    return is;
 }
