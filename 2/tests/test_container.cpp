@@ -24,7 +24,7 @@ TEST(ContainerConstructorTest, WeightVolumeConstructor_Valid) {
     EXPECT_DOUBLE_EQ(c.getWeight(), 10.0);
     EXPECT_DOUBLE_EQ(c.getVolume(), 5.0);
     EXPECT_DOUBLE_EQ(c.getMaxVolume(), 5.0);
-    EXPECT_EQ(c.getCategory(), CargoCategory::Hazardous); // по текущей логике
+    EXPECT_EQ(c.getCategory(), CargoCategory::Hazardous);
 }
 
 TEST(ContainerConstructorTest, WeightVolumeConstructor_Empty) {
@@ -67,10 +67,10 @@ TEST(ContainerConstructorTest, FullConstructor_InvalidNameEmpty) {
 
 // Тесты для методов
 TEST(ContainerMethodTest, GetDensity) {
-    Container c("Water", 1000.0, 1.0, 2.0, CargoCategory::Liquids);
+    const Container c("Water", 1000.0, 1.0, 2.0, CargoCategory::Liquids);
     EXPECT_DOUBLE_EQ(c.getDensity(), 1000.0);
 
-    Container empty;
+    const Container empty;
     EXPECT_DOUBLE_EQ(empty.getDensity(), 0.0);
 }
 
@@ -87,7 +87,6 @@ TEST(ContainerMethodTest, SetWeight) {
     c.setWeight(20.0);
     EXPECT_DOUBLE_EQ(c.getWeight(), 20.0);
 
-    // Установка веса в 0 -> категория Empty
     c.setWeight(0.0);
     EXPECT_EQ(c.getCategory(), CargoCategory::Empty);
     EXPECT_TRUE(c.isWeightZero());
@@ -100,13 +99,12 @@ TEST(ContainerMethodTest, SetVolume) {
     c.setVolume(7.0);
     EXPECT_DOUBLE_EQ(c.getVolume(), 7.0);
 
-    // Установка объёма в 0 -> категория Empty
     c.setVolume(0.0);
     EXPECT_EQ(c.getCategory(), CargoCategory::Empty);
     EXPECT_TRUE(c.isVolumeZero());
 
     EXPECT_THROW(c.setVolume(-1.0), std::invalid_argument);
-    EXPECT_THROW(c.setVolume(15.0), std::invalid_argument); // больше maxVolume
+    EXPECT_THROW(c.setVolume(15.0), std::invalid_argument);
 }
 
 TEST(ContainerMethodTest, SetMaxVolume) {
@@ -127,7 +125,7 @@ TEST(ContainerMethodTest, ReloadWeight_Valid) {
     Container from("Sand", 10.0, 5.0, 10.0, CargoCategory::Bulk);
     Container to("Sand", 0.0, 0.0, 10.0, CargoCategory::Empty);
 
-    double remaining = from.reloadWeight(to, 4.0);
+    const double remaining = from.reloadWeight(to, 4.0);
     EXPECT_DOUBLE_EQ(remaining, 6.0);
     EXPECT_DOUBLE_EQ(from.getWeight(), 6.0);
     EXPECT_DOUBLE_EQ(to.getWeight(), 4.0);
@@ -145,21 +143,19 @@ TEST(ContainerMethodTest, ReloadWeight_InvalidName) {
     EXPECT_THROW(from.reloadWeight(to, 2.0), std::invalid_argument);
 }
 
-// Тесты для addWeight
 TEST(ContainerMethodTest, AddWeight_Valid) {
     Container c("Sand", 10.0, 5.0, 10.0, CargoCategory::Bulk);
-    double newWeight = c.addWeight(4.0);
+    const double newWeight = c.addWeight(4.0);
     EXPECT_DOUBLE_EQ(newWeight, 14.0);
     EXPECT_DOUBLE_EQ(c.getVolume(), 7.0);
 }
 
 TEST(ContainerMethodTest, AddWeight_ToEmpty) {
     Container c; // Empty
-    // В текущей реализации: плотность = 1
     const double newWeight = c.addWeight(5.0);
     EXPECT_DOUBLE_EQ(newWeight, 5.0);
     EXPECT_DOUBLE_EQ(c.getVolume(), 5.0);
-    EXPECT_EQ(c.getCategory(), CargoCategory::Hazardous); // по логике addWeight
+    EXPECT_EQ(c.getCategory(), CargoCategory::Hazardous);
 }
 
 TEST(ContainerMethodTest, AddWeight_FullContainer) {
@@ -188,16 +184,16 @@ TEST(ContainerOperatorTest, ReloadOperator_HazardousNotAllowed) {
 
 // Тесты для операторов ввода/вывода
 TEST(ContainerIOTest, OutputStream) {
-    Container c("Sand", 100.0, 20.0, 25.0, CargoCategory::Bulk);
+    const Container c("Sand", 100.0, 20.0, 25.0, CargoCategory::Bulk);
     std::ostringstream oss;
     oss << c;
     std::string output = oss.str();
     EXPECT_NE(output.find("name: Sand"), std::string::npos);
-    EXPECT_NE(output.find("cargo category: 2"), std::string::npos); // Bulk = 2
+    EXPECT_NE(output.find("cargo category: 2"), std::string::npos);
 }
 
 TEST(ContainerIOTest, InputStream_Valid) {
-    std::istringstream iss("Water 1000.0 1.0 2.0 3"); // Liquids = 3
+    std::istringstream iss("Water 1000.0 1.0 2.0 3");
     Container c;
     iss >> c;
     EXPECT_EQ(c.getName(), "Water");
@@ -216,13 +212,13 @@ TEST(ContainerIOTest, InputStream_Invalid) {
 
 // Тесты для граничных случаев
 TEST(ContainerEdgeCaseTest, ZeroValues) {
-    Container c(0.0, 0.0);
+    const Container c(0.0, 0.0);
     EXPECT_TRUE(c.isWeightZero());
     EXPECT_TRUE(c.isVolumeZero());
     EXPECT_EQ(c.getCategory(), CargoCategory::Empty);
 }
 
 TEST(ContainerEdgeCaseTest, DensityZeroVolume) {
-    Container c;
+    const Container c;
     EXPECT_DOUBLE_EQ(c.getDensity(), 0.0);
 }

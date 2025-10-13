@@ -42,7 +42,7 @@ target_compile_options(prog PRIVATE
 find_package(GTest QUIET)  # QUIET — не падать, если нет gtest
 
 if(GTest_FOUND)
-    add_executable(container_tests
+    add_executable(tests
             tests/test_container.cpp
             tests/test_train.cpp
             ${LIB_SOURCES}
@@ -50,19 +50,19 @@ if(GTest_FOUND)
             io/io.cpp
     )
 
-    target_include_directories(container_tests PRIVATE
+    target_include_directories(tests PRIVATE
             lib
             tests
             io
     )
 
-    target_link_libraries(container_tests
+    target_link_libraries(tests
             GTest::gtest
             GTest::gtest_main
             pthread
     )
 
-    target_compile_options(container_tests PRIVATE
+    target_compile_options(tests PRIVATE
             -Wall
             -Wextra
             -pedantic

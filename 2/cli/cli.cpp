@@ -88,7 +88,7 @@ void CLI::showContainerInfo() {
     const int idx = readInt(cin);
 
     try {
-        train[idx].print(cout) << endl;
+        cout << train[idx] << endl;
         cout << "Density: " << train[idx].getDensity() << endl;
     } catch (const exception &e) {
         cout << "Error: " << e.what() << "\n";
@@ -128,12 +128,8 @@ void CLI::reload() {
 }
 
 void CLI::minimizeTrain() {
-    try {
-        train.minimizeTrain();
-        cout << "Train minimized (merged similar cargos)!\n";
-    } catch (const exception &e) {
-        cout << "Error: " << e.what() << "\n";
-    }
+    train.minimizeTrain();
+    cout << "Train minimized (merged similar cargos)!\n";
 }
 
 void CLI::ensureSafety() {

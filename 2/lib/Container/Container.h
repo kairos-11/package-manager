@@ -18,11 +18,11 @@
  */
 class Container {
 private:
-    std::string name;          ///< Название груза
-    double weight;             ///< Текущий вес
-    double volume;             ///< Текущий объём
-    double maxVolume;          ///< Максимальный объём
-    CargoCategory category;    ///< Категория груза
+    std::string name;          ///< Название груза.
+    double weight;             ///< Текущий вес.
+    double volume;             ///< Текущий объём.
+    double maxVolume;          ///< Максимальный объём.
+    CargoCategory category;    ///< Категория груза.
 
 public:
     /**
@@ -37,7 +37,7 @@ public:
      * @param weight Вес груза.
      * @param volume Объём груза.
      *
-     * @throws std::invalid_argument Если вес или объём отрицательные или только один из них нулевой.
+     * @throws std::invalid_argument Если вес или объём отрицательные, или только один из них нулевой.
      */
     explicit Container(double weight, double volume);
 
@@ -49,7 +49,7 @@ public:
      * @param maxVolume Максимальный объём контейнера.
      * @param category Категория груза.
      *
-     * @throws std::invalid_argument Если вес или объём отрицательные или только один из них нулевом maxVolume.
+     * @throws std::invalid_argument Если вес или объём отрицательные, или только один из них нулевом maxVolume.
      */
     Container(const std::string& name, double weight, double volume, double maxVolume, CargoCategory category);
 
@@ -156,6 +156,14 @@ public:
      * @throws std::invalid_argument Если контейнер переполнен или пуст, или нарушены правила перегрузки.
      */
     friend Container& operator>>(Container& from, Container& to);
+
+    /**
+     * @brief Оператор вывода информации о контейнере в поток.
+     * @param os Поток вывода.
+     * @param c Контейнер.
+     * @return Ссылка на поток.
+     */
+    friend std::ostream& operator<<(std::ostream& os, const Container& c);
 };
 
 #endif //INC_2_CONTAINER_H

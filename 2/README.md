@@ -36,18 +36,29 @@
 ## Структура проекта
 ```
 ├── cli
-│ ├── cli.cpp
-│ └── cli.h
+│   ├── cli.cpp
+│   └── cli.h
 ├── CMakeLists.txt
+├── Doxyfile
 ├── io
-│ ├── io.cpp
-│ └── io.h
+│   ├── io.cpp
+│   └── io.h
 ├── lib
-│ ├── CargoCategory.h
-│ ├── Container.cpp
-│ └── Container.h
+│   ├── Container
+│   │   ├── CargoCategory.h
+│   │   ├── Container.cpp
+│   │   └── Container.h
+│   ├── Train
+│   │   ├── Train.cpp
+│   │   └── Train.h
+│   └── Vector
+│       └── MyVector.h
 ├── main.cpp
-└── Doxyfile
+├── README.md
+└── tests
+    ├── test_container.cpp
+    ├── test_io.cpp
+    └── test_train.cpp
 ```
 
 ---
@@ -71,9 +82,10 @@ cmake --build .
 ```
 
 ### Запуск
-После сборки исполняемый файл будет доступен в директории `build`:
+После сборки 2 исполняемых файла будут доступны в директории `build`:
 ```
 ./prog
+./tests
 ```
 
 ---
