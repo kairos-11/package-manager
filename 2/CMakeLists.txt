@@ -5,6 +5,20 @@ project(lab2)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_BUILD_TYPE Debug)
+
+add_custom_target(ascii_art ALL
+        COMMAND ${CMAKE_COMMAND} -E echo ""
+        COMMAND ${CMAKE_COMMAND} -E echo "    o o o o o o o . . .   ______________________________ _____=======_||____"
+        COMMAND ${CMAKE_COMMAND} -E echo "   o      _____           ||                            | |                 |"
+        COMMAND ${CMAKE_COMMAND} -E echo " .][__n_n_|DD[  ====_____  |       made by kairos       | |                 |"
+        COMMAND ${CMAKE_COMMAND} -E echo ">(________|__|_[_________]_|____________________________|_|_________________|"
+        COMMAND ${CMAKE_COMMAND} -E echo "_/oo OOOOO oo\`  ooo   ooo  'o!o!o                  o!o!o\` 'o!o         o!o\`"
+        COMMAND ${CMAKE_COMMAND} -E echo "-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-"
+        COMMAND ${CMAKE_COMMAND} -E echo ""
+        COMMENT "Building project..."
+        VERBATIM
+)
+
 # === Общие исходники библиотеки ===
 set(LIB_SOURCES
         lib/Container/Container.cpp
@@ -25,6 +39,9 @@ add_executable(prog
         io/io.cpp
         ${LIB_SOURCES}
 )
+
+# Добавляем зависимость от ASCII арта
+add_dependencies(prog ascii_art)
 
 target_include_directories(prog PRIVATE
         lib
@@ -51,6 +68,7 @@ if(GTest_FOUND)
             tests/test_vector.cpp
             io/io.cpp
     )
+    add_dependencies(tests ascii_art)
 
     target_include_directories(tests PRIVATE
             lib
