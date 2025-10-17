@@ -1,5 +1,6 @@
 build/
 .idea/
+
 html/
 latex/
 cmake-build-debug/
