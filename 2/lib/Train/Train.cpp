@@ -11,6 +11,7 @@
 #include <iomanip>
 #include <map>
 #include <ranges>
+#include <vector>
 
 Train::Train(): maxTrainWeight(0), maxCargoVolume(0){}
 
@@ -206,43 +207,70 @@ Train& Train::setMaxCargoVolume(double maxCargoVolume) {
         return *this;
 }
 
+static bool canMergeContainers(const Container& target, const Container& donor) {
+    if (target.getCategory() == CargoCategory::Empty) return true;
+    if (target.getCategory() == CargoCategory::Hazardous || donor.getCategory() == CargoCategory::Hazardous) {
+        return donor.getCategory() == CargoCategory::Empty;
+    }
+    if (target.getCategory() != donor.getCategory()) return false;
+
+    return target.getName() == donor.getName();
+
+}
+
 Train& Train::minimizeTrain() {
-        std::map<std::pair<CargoCategory, std::string>,MyVector<Container*>> groups;
 
-        for (auto& c : train) {
-                if (c.getCategory() == CargoCategory::Hazardous) continue;
-                groups[{c.getCategory(), c.getName()}].push_back(&c);
+    if (train.empty()) return *this;
+
+    for (size_t i = 0; i < train.size(); ++i) {
+        Container& target = train[i];
+        if (target.getVolume() >= target.getMaxVolume()) continue;
+
+        for (size_t j = i + 1; j < train.size(); ++j) {
+            Container& donor = train[j];
+
+            if (donor.isWeightZero() || donor.isVolumeZero()) continue;
+
+            if (!canMergeContainers(target, donor)) continue;
+
+            const double availableVolume = std::max(0.0, target.getMaxVolume() - target.getVolume());
+            if (availableVolume <= 0.0) break;
+
+            const double donorDensity = donor.getDensity();
+            if (donorDensity <= 0.0) continue;
+
+            double maxMassByVolume = availableVolume * donorDensity;
+            double donorMass = donor.getWeight();
+
+            const double massToMove = std::min(maxMassByVolume, donorMass);
+
+            if (massToMove <= 0.0) continue;
+
+            try {
+                donor.reloadWeight(target, massToMove);
+            } catch (const std::exception& e) {
+                continue;
+            }
+
+            if (target.getVolume() >= target.getMaxVolume() - std::numeric_limits<double>::epsilon()) {
+                break;
+            }
         }
-
-        for (auto &group: groups | std::views::values) {
-                std::ranges::sort(group, [](const Container* a, const Container* b) {
-                    const double freeA = a->getMaxVolume() - a->getVolume();
-                    const double freeB = b->getMaxVolume() - b->getVolume();
-                    return freeA > freeB;
-                });
-
-                for (size_t i = group.size(); i-- > 0;) {
-                        Container* from = group[i];
-                        if (from->isWeightZero() || from->isVolumeZero()) continue;
-
-                        for (size_t j = 0; j < i; ++j) {
-                                Container* to = group[j];
-                                if (to->getVolume() >= to->getMaxVolume()) continue;
+    }
 
 
-                                        *from >> *to;
-                                        if (from->isWeightZero()) break;
-                        }
-                }
-        }
+    Container* begin_ptr = train.begin();
+    Container* end_ptr = train.end();
 
-        const auto new_end = std::ranges::remove_if(train,
-                                                    [](const Container& c) {
-                                                            return c.isWeightZero() && c.isVolumeZero();
-                                                    }).begin();
-        train.erase(new_end, train.end());
+    Container* new_end = std::stable_partition(begin_ptr, end_ptr, [](const Container& c){
+        return !c.isWeightZero() && !c.isVolumeZero();
+    });
 
-        return *this;
+    if (new_end != end_ptr) {
+        train.erase(new_end, end_ptr);
+    }
+
+    return *this;
 }
 
 Train& Train::ensureSafety() {
