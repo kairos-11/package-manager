@@ -1,7 +1,8 @@
 build/
 .idea/
-
 html/
 latex/
 cmake-build-debug/
 .clang-format
+.vscode/
+.docs/
