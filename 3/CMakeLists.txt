@@ -1,0 +1,62 @@
+cmake_minimum_required(VERSION 4.0)
+project(3)
+
+set(CMAKE_CXX_STANDARD 20)
+
+add_executable(3
+        src/model/character/Character.cpp
+        src/model/character/Character.h
+        src/model/descriptor/BaseDescriptor.cpp
+        src/model/descriptor/BaseDescriptor.h
+        src/model/descriptor/character_descriptor/CharacterDescriptor.cpp
+        src/model/descriptor/character_descriptor/CharacterDescriptor.h
+        src/model/descriptor/character_descriptor/agent_descriptor/AgentDescriptor.cpp
+        src/model/descriptor/character_descriptor/agent_descriptor/AgentDescriptor.h
+        src/model/descriptor/character_descriptor/wild_creature_descriptor/WildCreatureDescriptor.cpp
+        src/model/descriptor/character_descriptor/wild_creature_descriptor/WildCreatureDescriptor.h
+        src/model/descriptor/character_descriptor/smart_creature_descriptor/SmartCreatureDescriptor.cpp
+        src/model/descriptor/character_descriptor/smart_creature_descriptor/SmartCreatureDescriptor.h
+        src/model/descriptor/character_descriptor/forager_descriptor/ForagerDescriptor.cpp
+        src/model/descriptor/character_descriptor/forager_descriptor/ForagerDescriptor.h
+        src/model/descriptor/item_descriptor/ItemDescriptor.cpp
+        src/model/descriptor/item_descriptor/ItemDescriptor.h
+        src/model/descriptor/item_descriptor/weapon_descripter/WeaponDescriptor.cpp
+        src/model/descriptor/item_descriptor/weapon_descripter/WeaponDescriptor.h
+        src/model/descriptor/item_descriptor/medkit_descriptor/MedkitDescriptor.cpp
+        src/model/descriptor/item_descriptor/medkit_descriptor/MedkitDescriptor.h
+        src/model/descriptor/item_descriptor/ammo_container_descriptor/AmmoContainerDescriptor.cpp
+        src/model/descriptor/item_descriptor/ammo_container_descriptor/AmmoContainerDescriptor.h
+        src/model/descriptor/item_descriptor/ammo_container_descriptor/AmmoType.h
+        src/model/character/Agent.cpp
+        src/model/character/Agent.h
+        src/model/character/WildCreature.cpp
+        src/model/character/WildCreature.h
+        src/model/character/SmartCreature.cpp
+        src/model/character/SmartCreature.h
+        src/model/character/Forager.cpp
+        src/model/character/Forager.h
+        src/model/item/Weapon.cpp
+        src/model/item/Weapon.h
+        src/model/item/Item.cpp
+        src/model/item/Item.h
+        src/model/item/AmmoContainer.cpp
+        src/model/item/AmmoContainer.h
+        src/model/item/Medkit.cpp
+        src/model/item/Medkit.h
+        src/model/descriptor/character_descriptor/CharacterDescriptorBuilder.h
+        src/model/descriptor/character_descriptor/agent_descriptor/AgentDescripterBuilder.h
+        src/model/descriptor/character_descriptor/forager_descriptor/ForagerDescriptorBuilder.h
+        src/model/descriptor/character_descriptor/smart_creature_descriptor/SmartCreatureDescriptorBuilder.h
+        src/model/descriptor/character_descriptor/wild_creature_descriptor/WildCreatureDescriptorBuilder.h
+        src/model/descriptor/item_descriptor/ItemDescriptorBuilder.h
+        src/model/descriptor/item_descriptor/ammo_container_descriptor/AmmoContainerDescripterBuilder.h
+        src/model/descriptor/item_descriptor/medkit_descriptor/MedkitDescriptorBuilder.h
+        src/model/descriptor/item_descriptor/weapon_descripter/WeaponDescriptorBuilder.h
+        src/model/level/Cell.cpp
+        src/model/level/Cell.h
+        src/model/level/CellType.h
+        src/model/level/Level.cpp
+        src/model/level/Level.h
+        src/model/level/Map.cpp
+        src/model/level/Map.h
+)
