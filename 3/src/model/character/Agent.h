@@ -19,8 +19,6 @@ public:
 
     Agent& use(Item& item);
 
-    Agent& equip(Weapon& weapon);
-
     Agent& pickup(Item& item);
 
     Agent& drop(Item& item);

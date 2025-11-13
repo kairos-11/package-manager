@@ -60,4 +60,32 @@ add_executable(3
         src/model/level/Map.cpp
         src/model/level/Map.h
         src/model/matrix/Matrix.h
+        src/controller/GameController.cpp
+        src/controller/GameController.h
+        src/controller/level_controller/LevelController.cpp
+        src/controller/level_controller/LevelController.h
+        src/controller/level_controller/MapController.cpp
+        src/controller/level_controller/MapController.h
+        src/controller/character_controller/CharacterController.cpp
+        src/controller/character_controller/CharacterController.h
+        src/controller/item_controller/ItemController.cpp
+        src/controller/item_controller/ItemController.h
+        src/controller/TurnController.cpp
+        src/controller/TurnController.h
+        src/controller/character_controller/AgentController.cpp
+        src/controller/character_controller/AgentController.h
+        src/controller/character_controller/WildCreatureController.cpp
+        src/controller/character_controller/WildCreatureController.h
+        src/controller/character_controller/SmartCreatureController.cpp
+        src/controller/character_controller/SmartCreatureController.h
+        src/controller/character_controller/ForagerController.cpp
+        src/controller/character_controller/ForagerController.h
+        src/controller/item_controller/WeaponController.cpp
+        src/controller/item_controller/WeaponController.h
+        src/controller/item_controller/MedkitController.cpp
+        src/controller/item_controller/MedkitController.h
+        src/controller/item_controller/AmmoContainer.cpp
+        src/controller/item_controller/AmmoContainer.h
+        src/controller/item_controller/AmmoContainerController.cpp
+        src/controller/item_controller/AmmoContainerController.h
 )
