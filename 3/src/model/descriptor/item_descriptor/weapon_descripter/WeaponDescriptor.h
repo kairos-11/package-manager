@@ -8,7 +8,7 @@
 #include "../ItemDescriptor.h"
 #include "../ammo_container_descriptor/AmmoType.h"
 
-class WeaponDescriptor : public ItemDescriptor {
+class WeaponDescriptor final : public ItemDescriptor {
 public:
     double damage;
     size_t time_per_shoot;
@@ -18,6 +18,8 @@ public:
     size_t bullets;
 
     WeaponDescriptor();
+    [[nodiscard]] ItemType get_type() const override {return ItemType::WEAPON;}
+
     class Builder;
 };
 

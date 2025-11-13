@@ -6,10 +6,13 @@
 #define INC_3_ITEMDESCRIPTOR_H
 
 #include "../BaseDescriptor.h"
+#include "../../../controller/factories/FactoryTypes.h"
 
 class ItemDescriptor : public BaseDescriptor {
 public:
     size_t weight;
+
+    [[nodiscard]] virtual ItemType get_type() const = 0;
 };
 
 

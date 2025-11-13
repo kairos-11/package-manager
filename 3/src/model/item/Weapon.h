@@ -5,6 +5,7 @@
 #ifndef INC_3_WEAPON_H
 #define INC_3_WEAPON_H
 
+
 #include "Item.h"
 #include "../descriptor/item_descriptor/weapon_descripter/WeaponDescriptor.h"
 

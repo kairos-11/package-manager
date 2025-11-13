@@ -8,12 +8,14 @@
 #include "AmmoType.h"
 #include "../ItemDescriptor.h"
 
-class AmmoContainerDescriptor :public ItemDescriptor {
+class AmmoContainerDescriptor final :public ItemDescriptor {
 public:
     AmmoType ammo_type;
     size_t max_bullets;
     size_t bullets;
 
+    AmmoContainerDescriptor();
+    [[nodiscard]] ItemType get_type() const override {return ItemType::AMMO_CONTAINER;}
     class Builder;
 };
 

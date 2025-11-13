@@ -6,6 +6,7 @@
 #define INC_3_AGENTDESCRUIPTERBUILDER_H
 
 #include "AgentDescriptor.h"
+#include "../CharacterDescriptorBuilder.h"
 
 
 class AgentDescriptor::Builder : public CharacterDescriptorBuilder<AgentDescriptor, AgentDescriptor::Builder> {
@@ -18,7 +19,7 @@ public:
 
     Builder& set_inventory(const std::map<size_t, std::shared_ptr<ItemDescriptor>>& inventory);
 
-    Builder& set_weapon(const std::shared_ptr<Weapon>& weapon);
+    Builder& set_weapon(const std::shared_ptr<WeaponDescriptor>& weapon);
 };
 
 #endif //INC_3_AGENTDESCRUIPTERBUILDER_H

@@ -60,8 +60,8 @@ add_executable(3
         src/model/level/Map.cpp
         src/model/level/Map.h
         src/model/matrix/Matrix.h
-        src/controller/GameController.cpp
-        src/controller/GameController.h
+        src/controller/game_controller/GameController.cpp
+        src/controller/game_controller/GameController.h
         src/controller/level_controller/LevelController.cpp
         src/controller/level_controller/LevelController.h
         src/controller/level_controller/MapController.cpp
@@ -88,4 +88,21 @@ add_executable(3
         src/controller/item_controller/AmmoContainer.h
         src/controller/item_controller/AmmoContainerController.cpp
         src/controller/item_controller/AmmoContainerController.h
+        src/controller/game_controller/RoundController.cpp
+        src/controller/game_controller/RoundController.h
+        src/controller/FileController.cpp
+        src/controller/FileController.h
+        src/controller/factories/CharacterFactory.cpp
+        src/controller/factories/CharacterFactory.h
+        src/controller/factories/ItemFactory.cpp
+        src/controller/factories/ItemFactory.h
+        src/controller/factories/FactoryTypes.h
+        src/model/character/AgentFactory.cpp
+        src/model/character/ForagerFactory.cpp
+        src/model/character/WildCreatureFactory.cpp
+        src/model/character/SmartCreatureFactory.cpp
+        src/model/item/WeaponFactory.cpp
+        src/model/item/MedkitFactory.cpp
+        src/model/item/AmmoContainerFactory.cpp
+        src/model/item/WeaponFactory.cpp
 )

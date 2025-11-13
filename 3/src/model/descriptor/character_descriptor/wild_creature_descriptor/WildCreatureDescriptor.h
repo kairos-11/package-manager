@@ -12,6 +12,7 @@ public:
     double accuracy{};
     double damage{};
 
+    [[nodiscard]] CharacterType get_type() const override {return CharacterType::WILD_CREATURE;}
     class Builder;
 };
 

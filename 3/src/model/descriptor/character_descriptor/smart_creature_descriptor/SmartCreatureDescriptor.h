@@ -8,11 +8,12 @@
 #include "../CharacterDescriptor.h"
 #include "../../../item/Weapon.h"
 
-class SmartCreatureDescriptor : public CharacterDescriptor {
+class SmartCreatureDescriptor final : public CharacterDescriptor {
 public:
     std::shared_ptr<Weapon> weapon;
     double accuracy;
 
+    [[nodiscard]] CharacterType get_type() const override {return CharacterType::SMART_CREATURE;}
     class Builder;
 };
 

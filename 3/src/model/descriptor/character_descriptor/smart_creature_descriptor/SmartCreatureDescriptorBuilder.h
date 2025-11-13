@@ -6,6 +6,8 @@
 #define INC_3_SMARTCREATUREDESCRIPTORBUILDER_H
 
 #include "SmartCreatureDescriptor.h"
+#include "../CharacterDescriptorBuilder.h"
+
 
 class SmartCreatureDescriptor::Builder : public CharacterDescriptorBuilder<AgentDescriptor, SmartCreatureDescriptor::Builder> {
 public:

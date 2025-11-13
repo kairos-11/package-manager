@@ -7,6 +7,8 @@
 
 #include "Character.h"
 #include "../descriptor/character_descriptor/agent_descriptor/AgentDescriptor.h"
+#include "../item/Item.h"
+
 
 class Agent final : public Character {
 public:

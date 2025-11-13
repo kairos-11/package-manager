@@ -14,6 +14,7 @@ class ForagerDescriptor final : public CharacterDescriptor {
 public:
     std::map<size_t, std::shared_ptr<ItemDescriptor>> inventory;
 
+    [[nodiscard]] CharacterType get_type() const override {return CharacterType::FORAGER;}
     class Builder;
 };
 

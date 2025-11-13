@@ -10,7 +10,7 @@
 class Level {
 private:
     std::pair<std::vector<std::shared_ptr<Character>>, std::vector<std::shared_ptr<Character>>> teams;
-
+    size_t time_for_step;
     Map map;
 
 public:
@@ -20,6 +20,7 @@ public:
 
     [[nodiscard]] size_t get_width() const;
     [[nodiscard]] size_t get_height() const;
+    [[nodiscard]] size_t get_time() const;
     [[nodiscard]] std::pair<std::vector<std::shared_ptr<Character>>, std::vector<std::shared_ptr<Character>>>& get_teams();
     [[nodiscard]] Map& get_map();
     [[nodiscard]] Cell& at(size_t row, size_t col);

@@ -9,6 +9,7 @@
 #include "../../model/character/SmartCreature.h"
 
 class SmartCreatureController final : public CharacterController {
+public:
     explicit SmartCreatureController(Map& map);
 
     void attack(SmartCreature& attacker, Character& other);

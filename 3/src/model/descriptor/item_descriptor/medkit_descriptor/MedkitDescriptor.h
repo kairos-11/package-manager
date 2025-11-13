@@ -7,12 +7,14 @@
 
 #include "../ItemDescriptor.h"
 
-class MedkitDescriptor : public ItemDescriptor {
+class MedkitDescriptor final : public ItemDescriptor {
 public:
     double health;
     size_t time_per_use;
 
     MedkitDescriptor();
+
+    [[nodiscard]] ItemType get_type() const override {return ItemType::MEDKIT;}
     class Builder;
 };
 

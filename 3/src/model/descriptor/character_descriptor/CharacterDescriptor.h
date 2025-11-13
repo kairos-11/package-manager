@@ -6,6 +6,8 @@
 #define INC_3_CHARACTERDESCRIPTOR_H
 
 #include "../BaseDescriptor.h"
+#include "../../../controller/factories/FactoryTypes.h"
+
 
 class CharacterDescriptor : public BaseDescriptor {
 public:
@@ -15,6 +17,8 @@ public:
     size_t time;
     size_t time_per_step;
     size_t view_radius;
+
+    [[nodiscard]] virtual CharacterType get_type() const = 0;
 };
 
 
