@@ -14,16 +14,16 @@ class CharacterFactory {
 public:
     struct Bundle {
         std::shared_ptr<Character> character;
-        std::unique_ptr<CharacterController> controller;
+        std::shared_ptr<CharacterController> controller;
     };
 
-    using Creator = std::function<Bundle(Map&)>;
+    using Creator = std::function<Bundle()>;
 
     static void registerCreator(CharacterType type, Creator creator);
 
-    static Bundle create(CharacterType type, Map& map);
+    static Bundle create(CharacterType type);
 
-    static Bundle createFromDescriptor(const CharacterDescriptor& desc, Map& map);
+    static Bundle createFromDescriptor(const CharacterDescriptor& desc);
 
 private:
     static std::unordered_map<CharacterType, Creator>& getRegistry();

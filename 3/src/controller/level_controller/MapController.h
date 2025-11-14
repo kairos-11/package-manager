@@ -20,6 +20,7 @@ public:
     [[nodiscard]] const Cell& at(size_t x, size_t y) const;
     [[nodiscard]] const size_t get_width() const;
     [[nodiscard]] const size_t get_height() const;
+    [[nodiscard]] const double get_distance(size_t x1, size_t y1, size_t x2, size_t y2) const;
 
     bool add_item(std::shared_ptr<Item> item, size_t x, size_t y);
     bool remove_item(std::shared_ptr<Item> item, size_t x, size_t y);

@@ -10,7 +10,7 @@
 
 class ForagerController final : public CharacterController {
 public:
-    explicit ForagerController(Map& map);
+    ForagerController();
 
     void pickup(Forager& forager, Item& item);
 

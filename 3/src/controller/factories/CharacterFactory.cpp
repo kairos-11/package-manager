@@ -13,17 +13,17 @@ void CharacterFactory::registerCreator(CharacterType type, Creator creator) {
     getRegistry()[type] = std::move(creator);
 }
 
-CharacterFactory::Bundle CharacterFactory::create(CharacterType type, Map& map) {
+CharacterFactory::Bundle CharacterFactory::create(CharacterType type) {
     auto& reg = getRegistry();
     auto it = reg.find(type);
     if (it == reg.end()) {
         throw std::runtime_error("Character type not registered: " + std::to_string(static_cast<int>(type)));
     }
-    return it->second(map);
+    return it->second();
 }
 
-CharacterFactory::Bundle CharacterFactory::createFromDescriptor(const CharacterDescriptor& desc, Map& map) {
-    auto bundle = create(desc.get_type(), map);
+CharacterFactory::Bundle CharacterFactory::createFromDescriptor(const CharacterDescriptor& desc) {
+    auto bundle = create(desc.get_type());
 
     // === Применяем общие поля ===
     bundle.character->set_name(desc.name);

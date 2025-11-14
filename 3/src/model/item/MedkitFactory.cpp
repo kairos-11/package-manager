@@ -11,8 +11,10 @@ namespace {
         MedkitRegistrar() {
             ItemFactory::registerCreator(ItemType::MEDKIT, []() -> ItemFactory::Bundle {
                 auto item = std::make_shared<Medkit>(nullptr, std::make_pair(0, 0));
-                auto controller = std::make_unique<MedkitController>();
-                return { item, std::move(controller) };
+                static std::shared_ptr<MedkitController> controller;
+                if (!controller)
+                    controller = std::make_shared<MedkitController>();
+                return { item, controller };
             });
         }
     };

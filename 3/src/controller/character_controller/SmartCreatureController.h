@@ -10,7 +10,7 @@
 
 class SmartCreatureController final : public CharacterController {
 public:
-    explicit SmartCreatureController(Map& map);
+    SmartCreatureController();
 
     void attack(SmartCreature& attacker, Character& other);
 

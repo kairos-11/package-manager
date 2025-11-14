@@ -10,7 +10,7 @@
 
 class WildCreatureController final : public CharacterController {
 public:
-    explicit WildCreatureController(Map& m);
+    WildCreatureController();
 
     void attack(WildCreature& attacker, Character& victim);
 };

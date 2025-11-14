@@ -8,14 +8,11 @@
 #include "../../model/level/Map.h"
 
 class CharacterController {
-protected:
-    Map& map;
-
 public:
-    explicit CharacterController(Map& map);
+    CharacterController();
     virtual ~CharacterController();
 
-    virtual void move(Character& c, int dx, int dy);
+    virtual void move(Character& c, Map& map, int dx, int dy);
     virtual void onTurn(Character& c);
 };
 

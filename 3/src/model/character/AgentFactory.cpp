@@ -9,10 +9,13 @@
 namespace {
     struct AgentRegistrar {
         AgentRegistrar() {
-            CharacterFactory::registerCreator(CharacterType::AGENT, [](Map& map) -> CharacterFactory::Bundle {
-                auto character = std::make_shared<Agent>(nullptr, std::make_pair(0, 0));
-                auto controller = std::make_unique<AgentController>(map);
-                return { character, std::move(controller) };
+            CharacterFactory::registerCreator(CharacterType::AGENT, []() -> CharacterFactory::Bundle {
+                const auto character = std::make_shared<Agent>(nullptr, std::make_pair(0, 0));
+                static std::shared_ptr<AgentController> controller;
+                if (!controller) {
+                    controller = std::make_shared<AgentController>();
+                }
+                return { character, controller };
             });
         }
     };

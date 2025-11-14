@@ -9,10 +9,13 @@
 namespace {
     struct ForagerRegistrar {
         ForagerRegistrar() {
-            CharacterFactory::registerCreator(CharacterType::FORAGER, [](Map& map) -> CharacterFactory::Bundle {
-                auto character = std::make_shared<Forager>(nullptr, std::make_pair(0, 0));
-                auto controller = std::make_unique<ForagerController>(map);
-                return { character, std::move(controller) };
+            CharacterFactory::registerCreator(CharacterType::FORAGER, []() -> CharacterFactory::Bundle {
+                const auto character = std::make_shared<Forager>(nullptr, std::make_pair(0, 0));
+                static std::shared_ptr<ForagerController> controller;
+                if (!controller) {
+                    controller = std::make_shared<ForagerController>();
+                }
+                return { character, controller };
             });
         }
     };

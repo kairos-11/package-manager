@@ -9,10 +9,13 @@
 namespace {
     struct WildCreatureRegistrar {
         WildCreatureRegistrar() {
-            CharacterFactory::registerCreator(CharacterType::WILD_CREATURE, [](Map& map) -> CharacterFactory::Bundle {
-                auto character = std::make_shared<WildCreature>(nullptr, std::make_pair(0, 0));
-                auto controller = std::make_unique<WildCreatureController>(map);
-                return { character, std::move(controller) };
+            CharacterFactory::registerCreator(CharacterType::WILD_CREATURE, []() -> CharacterFactory::Bundle {
+                const auto character = std::make_shared<WildCreature>(nullptr, std::make_pair(0, 0));
+                static std::shared_ptr<WildCreatureController> controller;
+                if (!controller) {
+                    controller = std::make_shared<WildCreatureController>();
+                }
+                return { character, controller };
             });
         }
     };

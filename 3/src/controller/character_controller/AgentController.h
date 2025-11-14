@@ -9,7 +9,7 @@
 
 class AgentController final : public CharacterController {
 public:
-    explicit AgentController(Map& map);
+    AgentController();
 
     void attack(Agent& attacker, Character& victim);
 

@@ -15,8 +15,10 @@ namespace {
         WeaponRegistrar() {
             ItemFactory::registerCreator(ItemType::WEAPON, []() -> ItemFactory::Bundle {
                 auto item = std::make_shared<Weapon>(nullptr, std::make_pair(0, 0));
-                auto controller = std::make_unique<WeaponController>();
-                return { item, std::move(controller) };
+                static std::shared_ptr<WeaponController> controller;
+                if (!controller)
+                    controller = std::make_shared<WeaponController>();
+                return { item, controller };
             });
         }
     };

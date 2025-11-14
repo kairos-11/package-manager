@@ -11,8 +11,10 @@ namespace {
         AmmoContainerRegistrar() {
             ItemFactory::registerCreator(ItemType::AMMO_CONTAINER, []() -> ItemFactory::Bundle {
                 auto item = std::make_shared<AmmoContainer>(nullptr, std::make_pair(0, 0));
-                auto controller = std::make_unique<AmmoContainerController>();
-                return { item, std::move(controller) };
+                static std::shared_ptr<AmmoContainerController> controller;
+                if (!controller)
+                    controller = std::make_shared<AmmoContainerController>();
+                return { item, controller };
             });
         }
     };

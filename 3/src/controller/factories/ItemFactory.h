@@ -15,7 +15,7 @@ class ItemFactory {
 public:
     struct Bundle {
         std::shared_ptr<Item> item;
-        std::unique_ptr<ItemController> controller;
+        std::shared_ptr<ItemController> controller;
     };
 
     using Creator = std::function<Bundle()>;

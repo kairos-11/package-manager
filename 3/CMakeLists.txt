@@ -105,4 +105,6 @@ add_executable(3
         src/model/item/MedkitFactory.cpp
         src/model/item/AmmoContainerFactory.cpp
         src/model/item/WeaponFactory.cpp
+        src/controller/factories/CharacterFactory.cpp
+        src/controller/factories/CharacterFactory.cpp
 )
