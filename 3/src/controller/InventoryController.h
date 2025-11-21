@@ -1,8 +1,0 @@
-//
-// Created by kairos on 11/21/25.
-//
-
-#ifndef INC_3_INVENTORYCONTROLLER_H
-#define INC_3_INVENTORYCONTROLLER_H
-
-#endif //INC_3_INVENTORYCONTROLLER_H
