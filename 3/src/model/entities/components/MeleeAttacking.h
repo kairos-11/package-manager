@@ -10,6 +10,8 @@ class MeleeAttacking : public Component {
 public:
     double damage;
     double accuracy;
+
+    size_t time_for_melee;
 };
 
 #endif //INC_3_MELEEATTACKING_H

@@ -9,7 +9,7 @@
 
 class Carrying final : public Component {
 public:
-    std::unique_ptr<Entity> item_carried;
+    std::shared_ptr<Entity> item_carried;
 };
 
 #endif //INC_3_CARRYING_H

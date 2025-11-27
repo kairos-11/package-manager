@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "components/Component.h"
+#include <cstdint>
 
 class Entity {
 private:
@@ -17,6 +18,8 @@ private:
     std::uint32_t id;
 public:
     Entity();
+
+    [[nodiscard]] std::uint32_t get_id() const { return id; };
 
     template<typename T, typename... Args>
     T& add_component(Args&&... args) {
@@ -40,7 +43,7 @@ public:
     }
 
     template<typename T>
-    T* get_component() {
+    std::shared_ptr<T> get_component() {
         for (auto& component : components) {
             T* ptr = dynamic_cast<T*>(component.get());
             if (ptr != nullptr) {

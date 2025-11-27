@@ -11,7 +11,7 @@
 
 class HasInventory : public Component {
 public:
-    std::map<size_t, std::unique_ptr<Entity>> items;
+    std::map<size_t, std::shared_ptr<Entity>> items;
     size_t strength; // weight
 };
 
