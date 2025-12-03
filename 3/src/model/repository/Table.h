@@ -7,43 +7,40 @@
 #include <functional>
 #include <string>
 
-// Forward declaration for iterator classes
-template<typename Key1, typename Key2, typename Value>
+template<typename Key, typename Value>
 class Table;
 
-template<typename Key1, typename Key2, typename Value>
+template<typename Key, typename Value>
 class TableIterator;
 
-template<typename Key1, typename Key2, typename Value>
+template<typename Key, typename Value>
 class TableConstIterator;
 
-// Node structure for chaining in hash table
-template<typename Key1, typename Key2, typename Value>
+template<typename Key, typename Value>
 struct TableNode {
-    std::pair<std::pair<Key1, Key2>, std::shared_ptr<Value>> data;
-    std::unique_ptr<TableNode<Key1, Key2, Value>> next;
+    std::pair<Key, std::shared_ptr<Value>> data;
+    std::unique_ptr<TableNode> next;
 
-    TableNode(const std::pair<std::pair<Key1, Key2>, std::shared_ptr<Value>>& item)
+    TableNode(const std::pair<Key, std::shared_ptr<Value>>& item)
         : data(item), next(nullptr) {}
 };
 
-// Iterator class for Table
-template<typename Key1, typename Key2, typename Value>
+template<typename Key, typename Value>
 class TableIterator {
 private:
-    TableNode<Key1, Key2, Value>* current_node;
-    Table<Key1, Key2, Value>* table;
+    TableNode<Key, Value>* current_node;
+    Table<Key, Value>* table;
     size_t current_bucket;
 
 public:
     using iterator_category = std::forward_iterator_tag;
-    using value_type = std::pair<std::pair<Key1, Key2>, std::shared_ptr<Value>>;
+    using value_type = std::pair<Key, std::shared_ptr<Value>>;
     using difference_type = std::ptrdiff_t;
     using pointer = value_type*;
     using reference = value_type&;
 
     TableIterator();
-    TableIterator(TableNode<Key1, Key2, Value>* node, Table<Key1, Key2, Value>* t, size_t bucket_idx);
+    TableIterator(TableNode<Key, Value>* node, Table<Key, Value>* t, size_t bucket_idx);
     TableIterator(const TableIterator& other);
 
     TableIterator& operator=(const TableIterator& other);
@@ -52,74 +49,41 @@ public:
 
     reference operator*() const;
     pointer operator->() const;
-    TableIterator& operator++();      // Pre-increment
-    TableIterator operator++(int);    // Post-increment
+    TableIterator& operator++();
+    TableIterator operator++(int);
 
 private:
     void advance_to_next_valid_node();
 };
 
-// Const Iterator class for Table
-template<typename Key1, typename Key2, typename Value>
-class TableConstIterator {
-private:
-    const TableNode<Key1, Key2, Value>* current_node;
-    const Table<Key1, Key2, Value>* table;
-    size_t current_bucket;
-
-public:
-    using iterator_category = std::forward_iterator_tag;
-    using value_type = const std::pair<std::pair<Key1, Key2>, std::shared_ptr<Value>>;
-    using difference_type = std::ptrdiff_t;
-    using pointer = const value_type*;
-    using reference = const value_type&;
-
-    TableConstIterator();
-    TableConstIterator(const TableNode<Key1, Key2, Value>* node, const Table<Key1, Key2, Value>* t, size_t bucket_idx);
-    TableConstIterator(const TableConstIterator& other);
-    TableConstIterator(const TableIterator<Key1, Key2, Value>& other);
-
-    TableConstIterator& operator=(const TableConstIterator& other);
-    bool operator==(const TableConstIterator& other) const;
-    bool operator!=(const TableConstIterator& other) const;
-
-    reference operator*() const;
-    pointer operator->() const;
-    TableConstIterator& operator++();      // Pre-increment
-    TableConstIterator operator++(int);    // Post-increment
-
-private:
-    void advance_to_next_valid_node();
-};
-
-template<typename Key1, typename Key2, typename Value>
+template<typename Key, typename Value>
 class Table {
 private:
-    static const size_t INITIAL_CAPACITY = 16;
+    static constexpr size_t INITIAL_CAPACITY = 16;
     static const float LOAD_FACTOR_THRESHOLD;
 
-    std::unique_ptr<std::unique_ptr<TableNode<Key1, Key2, Value>>[]> buckets;
+    std::unique_ptr<std::unique_ptr<TableNode<Key, Value>>[]> buckets;
     size_t bucket_count;
     size_t element_count;
 
-    size_t hash_function(const std::pair<Key1, Key2>& key) const;
+    size_t hash_function(const Key& key) const;
 
-    Key1 get_name_from_key(const std::pair<Key1, Key2>& key) const;
+    Key1 get_name_from_key(const Key& key) const;
 
-    bool same_name(const std::pair<Key1, Key2>& key1, const std::pair<Key1, Key2>& key2) const;
+    bool same_name(const Key& key1, const Key& key2) const;
 
     void resize();
 
 public:
-    using key_type = std::pair<Key1, Key2>;
+    using key_type = Key;
     using mapped_type = std::shared_ptr<Value>;
-    using value_type = std::pair<std::pair<Key1, Key2>, std::shared_ptr<Value>>;
+    using value_type = std::pair<Key, std::shared_ptr<Value>>;
     using size_type = size_t;
     using difference_type = std::ptrdiff_t;
     using reference = value_type&;
     using const_reference = const value_type&;
-    using iterator = TableIterator<Key1, Key2, Value>;
-    using const_iterator = TableConstIterator<Key1, Key2, Value>;
+    using iterator = TableIterator<Key, Value>;
+    using const_iterator = TableConstIterator<Key, Value>;
 
     Table();
     explicit Table(size_t initial_capacity);
@@ -147,26 +111,58 @@ public:
 
     iterator erase(iterator pos);
     iterator erase(const_iterator pos);
-    size_type erase(const std::pair<Key1, Key2>& key);
+    size_type erase(const Key& key);
     iterator erase(const_iterator first, const_iterator last);
 
     void clear();
     void swap(Table& other);
 
-    iterator find(const std::pair<Key1, Key2>& key);
-    const_iterator find(const std::pair<Key1, Key2>& key) const;
-    size_type count(const std::pair<Key1, Key2>& key) const;
-    
-    mapped_type& at(const std::pair<Key1, Key2>& key);
-    const mapped_type& at(const std::pair<Key1, Key2>& key) const;
-    mapped_type& operator[](const std::pair<Key1, Key2>& key);
-    mapped_type& operator[](std::pair<Key1, Key2>&& key);
+    iterator find(const Key& key);
+    const_iterator find(const Key& key) const;
+    size_type count(const Key& key) const;
 
-    size_type bucket_size(size_type n) const;
-    size_type bucket(const std::pair<Key1, Key2>& key) const;
+    mapped_type& at(const Key& key);
+    const mapped_type& at(const Key& key) const;
+    mapped_type& operator[](const Key& key);
+    mapped_type& operator[](Key&& key);
+
+    [[nodiscard]] size_type bucket_size(size_type n) const;
+    size_type bucket(const Key& key) const;
 };
 
-template<typename Key1, typename Key2, typename Value>
-const float Table<Key1, Key2, Value>::LOAD_FACTOR_THRESHOLD = 0.75f;
+template<typename Key, typename Value>
+class TableConstIterator {
+private:
+    const TableNode<Key, Value>* current_node;
+    const Table<Key, Value>* table;
+    size_t current_bucket;
+
+public:
+    using iterator_category = std::forward_iterator_tag;
+    using value_type = const std::pair<Key, std::shared_ptr<Value>>;
+    using difference_type = std::ptrdiff_t;
+    using pointer = const value_type*;
+    using reference = const value_type&;
+
+    TableConstIterator();
+    TableConstIterator(const TableNode<Key, Value>* node, const Table<Key, Value>* t, size_t bucket_idx);
+    TableConstIterator(const TableConstIterator& other);
+    TableConstIterator(const TableIterator<Key, Value>& other);
+
+    TableConstIterator& operator=(const TableConstIterator& other);
+    bool operator==(const TableConstIterator& other) const;
+    bool operator!=(const TableConstIterator& other) const;
+
+    reference operator*() const;
+    pointer operator->() const;
+    TableConstIterator& operator++();
+    TableConstIterator operator++(int);
+
+private:
+    void advance_to_next_valid_node();
+};
+
+template<typename Key, typename Value>
+const float Table<Key, Value>::LOAD_FACTOR_THRESHOLD = 0.75f;
 
 #endif // TABLE_H
