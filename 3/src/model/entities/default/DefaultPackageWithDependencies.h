@@ -15,7 +15,6 @@ public:
     DefaultPackageWithDependencies();
     virtual ~DefaultPackageWithDependencies() = default;
 
-    // IPackageWithDependencies methods
     std::vector<std::string> getRequiredPackageNames() const override;
     std::vector<std::shared_ptr<IPackageBase>> getRequiredPackageObjects() const override;
     void setRequiredPackageNames(const std::vector<std::string>& packages) override;

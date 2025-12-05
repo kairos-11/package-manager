@@ -7,14 +7,13 @@
 
 class DefaultEmptyPackage : public IEmptyPackage {
 protected:
-    std::shared_ptr<IPackageBase> linkedPackage;  // Points to the actual package
+    std::shared_ptr<IPackageBase> linkedPackage;
 
 public:
     DefaultEmptyPackage();
     DefaultEmptyPackage(std::shared_ptr<IPackageBase> linkedPackage);
     virtual ~DefaultEmptyPackage() = default;
 
-    // IEmptyPackage methods
     std::shared_ptr<IPackageBase> getLinkedPackage() const override;
     void setLinkedPackage(std::shared_ptr<IPackageBase> linkedPackage) override;
     std::string getLinkedPackageName() const override;

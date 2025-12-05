@@ -15,6 +15,8 @@ public:
     virtual ~DefaultPackageBase() = default;
 
     PackageType getType() const override;
+    std::string getName() const override;
+    size_t getVersion() const override;
     bool isInstalled() const override;
 
 

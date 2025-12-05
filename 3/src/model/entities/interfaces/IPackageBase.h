@@ -15,10 +15,13 @@ public:
     virtual ~IPackageBase() = default;
 
     virtual PackageType getType() const = 0;
+    virtual std::string getName() const = 0;
+    virtual size_t getVersion() const = 0;
     virtual bool isInstalled() const = 0;
 
     virtual void setType(PackageType type) = 0;
     virtual void setInstalled(bool installed) = 0;
+    
 
 };
 

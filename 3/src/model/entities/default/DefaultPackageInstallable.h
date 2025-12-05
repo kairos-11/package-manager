@@ -6,7 +6,7 @@
 
 class DefaultPackageInstallable : public IPackageInstallable {
 protected:
-    std::string fileName;
+    std::string name;
     std::string publisher;
     size_t lastVersion;
     size_t installedVersion;
@@ -16,7 +16,6 @@ public:
     DefaultPackageInstallable(const std::string& fileName, const std::string& publisher);
     virtual ~DefaultPackageInstallable() = default;
 
-    // IPackageInstallable methods
     std::string getFileName() const override;
     std::string getPublisher() const override;
     size_t getLastVersion() const override;

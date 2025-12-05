@@ -12,7 +12,7 @@
 
 class PackageRepository {
 private:
-    Table<std::pair<std::string, size_t>, IPackageBase> packages;
+    Table<std::pair<std::string, size_t>, std::shared_ptr<IPackageBase>> packages;
     std::vector<std::shared_ptr<IPackageBase>> allPackages;  // Contains all packages including empty packages
 
 public:
@@ -39,9 +39,9 @@ public:
 
     virtual size_t size() const;
 
-    using iterator = Table<std::pair<std::string, size_t>, IPackageBase>::iterator;
-    using const_iterator = Table<std::pair<std::string, size_t>, IPackageBase>::const_iterator;
-    
+    using iterator = Table<std::pair<std::string, size_t>, std::shared_ptr<IPackageBase>>::iterator;
+    using const_iterator = Table<std::pair<std::string, size_t>, std::shared_ptr<IPackageBase>>::const_iterator;
+
     iterator begin();
     iterator end();
     const_iterator begin() const;
