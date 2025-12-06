@@ -21,7 +21,7 @@ struct TableNode {
     std::pair<Key, std::shared_ptr<Value>> data;
     std::unique_ptr<TableNode<Key, Value>> next;
 
-    TableNode(const std::pair<Key, std::shared_ptr<Value>>& item)
+    explicit TableNode(const std::pair<Key, std::shared_ptr<Value>>& item)
         : data(item), next(nullptr) {}
 };
 
@@ -128,7 +128,7 @@ public:
         current_node(other.current_node),
         table(other.table),
         current_bucket(other.current_bucket) {}
-    TableConstIterator(const TableIterator<Key, Value>& other) :
+    explicit TableConstIterator(const TableIterator<Key, Value>& other) :
         current_node(other.current_node),
         table(other.table),
         current_bucket(other.current_bucket) {}
@@ -328,9 +328,9 @@ public:
         return element_count;
     }
 
-    size_type max_size() const {
-        return SIZE_MAX;
-    }
+    // size_type max_size() const {
+    //     return SIZE_MAX;
+    // }
 
     std::pair<iterator, bool> insert(const value_type& value) {
         if (element_count >= bucket_count * LOAD_FACTOR_THRESHOLD) {
@@ -347,7 +347,6 @@ public:
             current = current->next.get();
         }
 
-        // Key doesn't exist, insert new node
         auto new_node = std::make_unique<TableNode<Key, Value>>(value);
         new_node->next = std::move(buckets[bucket_idx]);
         buckets[bucket_idx] = std::move(new_node);
@@ -371,7 +370,6 @@ public:
             current = current->next.get();
         }
 
-        // Key doesn't exist, insert new node
         auto new_node = std::make_unique<TableNode<Key, Value>>(std::move(value));
         new_node->next = std::move(buckets[bucket_idx]);
         buckets[bucket_idx] = std::move(new_node);
@@ -405,12 +403,10 @@ public:
             element_count--;
         }
 
-        // Find next valid iterator position
         size_t next_bucket = bucket_idx;
         if (current && current->next) {
             return iterator(current->next.get(), this, next_bucket);
         } else {
-            // Move to next non-empty bucket
             next_bucket++;
             while (next_bucket < bucket_count && !buckets[next_bucket]) {
                 next_bucket++;
@@ -458,7 +454,6 @@ public:
     }
 
     iterator erase(const_iterator first, const_iterator last) {
-        // For simplicity, just erase elements one by one
         auto current = first;
         while (current != last) {
             current = erase(current);
@@ -474,7 +469,7 @@ public:
         element_count = 0;
     }
 
-    void swap(Table& other) {
+    void swap(Table& other) noexcept {
         std::swap(buckets, other.buckets);
         std::swap(bucket_count, other.bucket_count);
         std::swap(element_count, other.element_count);
@@ -545,7 +540,7 @@ public:
         return result.first->second;
     }
 
-    size_type bucket_count() const {
+    size_type get_bucket_count() const {
         return bucket_count;
     }
 
@@ -568,7 +563,7 @@ public:
     }
 };
 
+
 template<typename Key, typename Value>
 const float Table<Key, Value>::LOAD_FACTOR_THRESHOLD = 0.75f;
-
 #endif // TABLE_H
