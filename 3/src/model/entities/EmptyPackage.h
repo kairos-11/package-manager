@@ -1,68 +1,100 @@
 #ifndef EMPTYPACKAGE_H
 #define EMPTYPACKAGE_H
 
-#include "../interfaces/IPackageBase.h"
-#include "../interfaces/IEmptyPackage.h"
+#include "interface/IPackageBase.h"
 #include <string>
+#include <stdexcept>
 #include <memory>
+#include <limits>
 
-class EmptyPackage : public IPackageBase, public IEmptyPackage {
+class EmptyPackage : public IPackageBase {
 private:
     std::shared_ptr<IPackageBase> linkedPackage;
-    PackageType type;
+    std::string linkedPackageName;
+    const PackageType type = PackageType::EMPTY;
 
 public:
-    EmptyPackage() : type(PackageType::EMPTY) {}
-    EmptyPackage(std::shared_ptr<IPackageBase> linkedPackage)
-        : linkedPackage(linkedPackage), type(PackageType::EMPTY) {}
+    EmptyPackage() = default;
+    explicit EmptyPackage(std::shared_ptr<IPackageBase> pkg)
+        : linkedPackage(std::move(pkg))
+    {
+        if (!linkedPackage)
+            throw std::runtime_error("EmptyPackage requires non-null linked package");
 
-    // Methods from IPackageBase
+        linkedPackageName = linkedPackage->getName();
+    }
+
+    explicit EmptyPackage(const std::string& name)
+        : linkedPackage(nullptr), linkedPackageName(name)
+    {
+    }
+
     PackageType getType() const override {
         return type;
     }
 
     std::string getName() const override {
-        if (linkedPackage) {
-            return linkedPackage->getName();
-        }
-        return "";
+        return linkedPackageName + " (Empty)";
     }
 
     size_t getVersion() const override {
-        if (linkedPackage) {
-            return linkedPackage->getVersion();
-        }
-        return 0;
+        if (!linkedPackage)
+            return 0;
+        return linkedPackage->getVersion();
     }
 
     bool isInstalled() const override {
         return linkedPackage ? linkedPackage->isInstalled() : false;
     }
 
-    void setType(PackageType packageType) override {
-        type = packageType;
-    }
-
     void setInstalled(bool installed) override {
-        if (linkedPackage) {
+        if (linkedPackage)
             linkedPackage->setInstalled(installed);
-        }
     }
 
-    // Methods from IEmptyPackage
-    std::shared_ptr<IPackageBase> getLinkedPackage() const override {
+    void input(std::istream& is, std::ostream& os) override {
+        os << "Linked package name: ";
+        is.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::getline(is, linkedPackageName);
+    }
+
+    void output(std::ostream& os) override {
+        os << "Package Type: EMPTY\n";
+        os << "Linked Package: " << linkedPackageName << "\n";
+        if (linkedPackage)
+            os << "Linked Version: " << linkedPackage->getVersion() << "\n";
+        else
+            os << "Linked Version: <unknown>\n";
+    }
+
+    void load_file(std::istream& is) override {
+        std::string line;
+        while (std::getline(is, line)) {
+            if (!line.empty()) {
+                linkedPackageName = line;
+                linkedPackage = nullptr; // will be resolved later by repository
+                return;
+            }
+        }
+        throw std::runtime_error("Unexpected EOF while reading EmptyPackage linkedPackageName");
+    }
+
+    void export_file(std::ostream& os) override {
+        os << static_cast<int>(type) << std::endl;
+        os << linkedPackageName << std::endl;
+    }
+
+
+    std::shared_ptr<IPackageBase> getLinkedPackage() const {
         return linkedPackage;
     }
 
-    void setLinkedPackage(std::shared_ptr<IPackageBase> package) override {
-        linkedPackage = package;
+    void setLinkedPackage(std::shared_ptr<IPackageBase> pkg) {
+        linkedPackage = std::move(pkg);
     }
 
-    std::string getLinkedPackageName() const override {
-        if (linkedPackage) {
-            return linkedPackage->getName();
-        }
-        return "";
+    std::string getLinkedPackageName() const {
+        return linkedPackageName;
     }
 };
 

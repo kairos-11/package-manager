@@ -1,35 +1,37 @@
-cmake_minimum_required(VERSION 3.20)
-project(PackageManager)
+cmake_minimum_required(VERSION 3.16)
+project(PackageManagerGUI)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Find required packages
-find_package(Threads REQUIRED)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
 
-# Collect all header files
-file(GLOB_RECURSE HEADER_FILES
-    "src/model/entities/*.h"
-    "src/model/entities/interfaces/*.h"
-    "src/model/entities/default/*.h"
-    "src/model/repository/*.h"
-    "src/model/services/*.h"
-    "src/controller/*.h"
-    "src/view/*.h"
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+
+include_directories(
+    src
+    src/controller
+    src/model
+    src/model/entities
+    src/model/entities/interface
+    src/model/services
+    src/model/repository
+    src/view/qt
 )
 
-# Add executable
-add_executable(${PROJECT_NAME}
-    main.cpp
-    ${HEADER_FILES}
+file(GLOB_RECURSE SOURCES
+    src/view/qt/*.cpp
+    src/view/qt/*.h
+    src/controller/*.cpp
+    src/controller/*.h
+    src/model/*.cpp
+    src/model/*.h
+    src/model/**/*.cpp
+    src/model/**/*.h
 )
 
-# Link libraries
-target_link_libraries(${PROJECT_NAME}
-    Threads::Threads
-)
+add_executable(PackageManagerGUI ${SOURCES})
 
-# Include directories
-target_include_directories(${PROJECT_NAME} PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
+target_link_libraries(PackageManagerGUI Qt6::Widgets)
