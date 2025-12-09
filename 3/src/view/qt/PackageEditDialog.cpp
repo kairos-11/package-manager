@@ -93,10 +93,26 @@ void PackageEditDialog::onAccept()
         lastVersion = static_cast<size_t>(lastVersionSpin->value());
         installed = installedCheck->isChecked();
 
+        dependencies.clear();
+
         QStringList list = depsEdit->toPlainText().split("\n", Qt::SkipEmptyParts);
         for (auto &s : list)
             dependencies.push_back(s.trimmed().toStdString());
     }
 
     accept();
+}
+
+void PackageEditDialog::closeEvent(QCloseEvent *event)
+{
+    // ensure any active input method is hidden and focus cleared before the surface is destroyed
+    QWidget *fw = this->focusWidget();
+    if (fw) fw->clearFocus();
+
+    if (QGuiApplication::inputMethod())
+        QGuiApplication::inputMethod()->hide();
+
+    // behave exactly like pressing Cancel
+    reject();
+    event->accept();
 }

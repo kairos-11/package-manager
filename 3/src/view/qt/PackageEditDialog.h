@@ -47,4 +47,8 @@ private:
 
 private slots:
     void onAccept();
+
+protected:
+    void closeEvent(QCloseEvent *event) override;
+
 };

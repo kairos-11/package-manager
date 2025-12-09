@@ -9,6 +9,7 @@
 #include <QCheckBox>
 #include <QPlainTextEdit>
 #include <QHeaderView>
+#include <QCloseEvent>
 #include <memory>
 #include "../model/entities/Package.h"
 #include "../model/entities/EmptyPackage.h"
@@ -110,7 +111,11 @@ void PackageWindow::onEditClicked() {
     if (dlg.exec() != QDialog::Accepted)
         return;
 
-    controller.removePackage(pkg->getName(), pkg->getVersion());
+    if (pkg->getType() == PackageType::EMPTY)
+        controller.removePackage(pkg->getName());
+    else
+        controller.removePackage(pkg->getName(), pkg->getVersion());
+
 
     if (dlg.resultType == PackageType::EMPTY)
         controller.addPackage(std::make_shared<EmptyPackage>(dlg.linkedName));
