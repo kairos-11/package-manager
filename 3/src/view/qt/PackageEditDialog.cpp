@@ -17,7 +17,6 @@ PackageEditDialog::PackageEditDialog(
     else
         buildNormalUI(form);
 
-    // ok/cancel
     QDialogButtonBox *btn = new QDialogButtonBox(
         QDialogButtonBox::Ok | QDialogButtonBox::Cancel
     );
@@ -105,14 +104,12 @@ void PackageEditDialog::onAccept()
 
 void PackageEditDialog::closeEvent(QCloseEvent *event)
 {
-    // ensure any active input method is hidden and focus cleared before the surface is destroyed
     QWidget *fw = this->focusWidget();
     if (fw) fw->clearFocus();
 
     if (QGuiApplication::inputMethod())
         QGuiApplication::inputMethod()->hide();
 
-    // behave exactly like pressing Cancel
     reject();
     event->accept();
 }
