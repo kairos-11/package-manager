@@ -1,218 +1,274 @@
-#include <gtest/gtest.h>
-
-// tests/package_tests.cpp
+// Package_test.cpp
 #include <gtest/gtest.h>
 #include <sstream>
+#include <fstream>
+#include <limits>
 #include <memory>
-#include <vector>
-#include <string>
-
 #include "../src/model/entities/Package.h"
-#include "../src/model/entities/EmptyPackage.h"
-#include "../src/model/entities/interface/IPackageBase.h"
 
-using namespace std;
-
-TEST(PackageConstructorsAndAccessors, DefaultAndParamCtor) {
-    Package def;
-    EXPECT_EQ(def.getType(), PackageType::MAIN);
-    EXPECT_EQ(def.getVersion(), 0u);
-    EXPECT_FALSE(def.isInstalled());
-
-    vector<string> deps = {"a", "b"};
-    vector<shared_ptr<IPackageBase>> objs;
-    objs.push_back(nullptr);
-    Package p(PackageType::AUXILIARY, "pkg", "pub", 10, 5, deps, objs, true);
-
-    EXPECT_EQ(p.getType(), PackageType::AUXILIARY);
-    EXPECT_EQ(p.getName(), "pkg");
-    EXPECT_EQ(p.getPublisher(), "pub");
-    EXPECT_EQ(p.getLastVersion(), 10u);
-    EXPECT_EQ(p.getCurrentVersion(), 5u);
-    EXPECT_TRUE(p.isInstalled());
-    EXPECT_EQ(p.getRequiredPackageNames().size(), deps.size());
-    EXPECT_EQ(p.getRequiredPackageObjects().size(), objs.size());
+void ClearInputStream(std::istream& is) {
+    is.clear();
+    is.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 }
 
-TEST(PackageUpdateChecks, UpdateAvailableAndDifference) {
-    Package p("n", "pub", 10, 5);
+class PackageTest : public ::testing::Test {
+protected:
+    void SetUp() override {}
+    void TearDown() override {}
+};
+
+TEST_F(PackageTest, DefaultConstructor) {
+    Package p;
+    EXPECT_EQ(PackageType::MAIN, p.getType());
+    EXPECT_EQ("", p.getName());
+    EXPECT_EQ("", p.getPublisher());
+    EXPECT_EQ(0u, p.getVersion());
+    EXPECT_EQ(0u, p.getLastVersion());
+    EXPECT_FALSE(p.isInstalled());
+    EXPECT_TRUE(p.getRequiredPackageNames().empty());
+    EXPECT_TRUE(p.getRequiredPackageObjects().empty());
+}
+
+TEST_F(PackageTest, FullConstructor) {
+    std::vector<std::string> names = {"dep1", "dep2"};
+    std::vector<std::shared_ptr<IPackageBase>> objs = {
+        std::make_shared<Package>("dep1", "pub", 1, 1),
+        nullptr
+    };
+
+    Package p(PackageType::AUXILIARY, "TestPkg", "TestPub", 10, 5, names, objs, true);
+
+    EXPECT_EQ(PackageType::AUXILIARY, p.getType());
+    EXPECT_EQ("TestPkg", p.getName());
+    EXPECT_EQ("TestPub", p.getPublisher());
+    EXPECT_EQ(5u, p.getVersion());
+    EXPECT_EQ(10u, p.getLastVersion());
+    EXPECT_TRUE(p.isInstalled());
+    ASSERT_EQ(2u, p.getRequiredPackageNames().size());
+    EXPECT_EQ("dep1", p.getRequiredPackageNames()[0]);
+    EXPECT_EQ("dep2", p.getRequiredPackageNames()[1]);
+    ASSERT_EQ(2u, p.getRequiredPackageObjects().size());
+    EXPECT_NE(nullptr, p.getRequiredPackageObjects()[0]);
+    EXPECT_EQ(nullptr, p.getRequiredPackageObjects()[1]);
+}
+
+TEST_F(PackageTest, SimpleConstructor) {
+    Package p("MyPkg", "MyPub", 20, 15);
+    EXPECT_EQ(PackageType::MAIN, p.getType());
+    EXPECT_EQ("MyPkg", p.getName());
+    EXPECT_EQ("MyPub", p.getPublisher());
+    EXPECT_EQ(15u, p.getCurrentVersion());
+    EXPECT_EQ(20u, p.getLastVersion());
+    EXPECT_FALSE(p.isInstalled());
+}
+
+TEST_F(PackageTest, GettersSetters) {
+    Package p;
+    p.setName("NewName");
+    p.setPublisher("NewPub");
+    p.setCurrentVersion(30);
+    p.setLastVersion(40);
+    p.setType(PackageType::AUXILIARY);
+    p.setInstalled(true);
+
+    EXPECT_EQ("NewName", p.getName());
+    EXPECT_EQ("NewPub", p.getPublisher());
+    EXPECT_EQ(30u, p.getVersion());
+    EXPECT_EQ(40u, p.getLastVersion());
+    EXPECT_EQ(PackageType::AUXILIARY, p.getType());
+    EXPECT_TRUE(p.isInstalled());
+}
+
+TEST_F(PackageTest, UpdateAvailability) {
+    Package p("Pkg", "Pub", 10, 5);
     EXPECT_TRUE(p.isUpdateAvailable());
-    EXPECT_EQ(p.getUpdateDifference(), 5u);
+    EXPECT_EQ(5u, p.getUpdateDifference());
 
     p.setCurrentVersion(10);
     EXPECT_FALSE(p.isUpdateAvailable());
-    EXPECT_EQ(p.getUpdateDifference(), 0u);
+    EXPECT_EQ(0u, p.getUpdateDifference());
+
+    p.setCurrentVersion(15);
+    EXPECT_FALSE(p.isUpdateAvailable());
+    EXPECT_EQ(0u, p.getUpdateDifference());
 }
 
-TEST(PackageExportLoadRoundTrip, ExportThenLoad) {
-    // create package, export to string, then create a fresh package and load from the stream
-    Package p(PackageType::MAIN, "name1", "mypub", 7, 3, {"dep1", "dep2"}, {}, true);
+TEST_F(PackageTest, AddRemoveDependencies) {
+    Package p;
+    auto dep1 = std::make_shared<Package>("dep1", "pub", 1, 1);
+    auto dep2 = std::make_shared<Package>("dep2", "pub", 1, 1);
+
+    p.addRequiredPackage("dep1", dep1);
+    p.addRequiredPackage("dep2");
+
+    ASSERT_EQ(2u, p.getRequiredPackageNames().size());
+    EXPECT_EQ("dep1", p.getRequiredPackageNames()[0]);
+    EXPECT_EQ("dep2", p.getRequiredPackageNames()[1]);
+    EXPECT_EQ(dep1, p.getRequiredPackageObjects()[0]);
+    EXPECT_EQ(nullptr, p.getRequiredPackageObjects()[1]);
+
+    EXPECT_TRUE(p.removeRequiredPackage("dep1"));
+    ASSERT_EQ(1u, p.getRequiredPackageNames().size());
+    EXPECT_EQ("dep2", p.getRequiredPackageNames()[0]);
+    ASSERT_EQ(1u, p.getRequiredPackageObjects().size());
+
+    EXPECT_FALSE(p.removeRequiredPackage("nonexistent"));
+}
+
+TEST_F(PackageTest, ResolveRequirements) {
+    Package p;
+    p.addRequiredPackage("dep1");
+    p.addRequiredPackage("dep2");
+
+    auto obj1 = std::make_shared<Package>("dep1", "pub", 1, 1);
+    auto obj2 = std::make_shared<Package>("dep2", "pub", 1, 1);
+
+    EXPECT_TRUE(p.resolveRequiredPackage("dep1", obj1));
+    EXPECT_TRUE(p.resolveRequiredPackage("dep2", obj2));
+
+    EXPECT_EQ(obj1, p.getRequiredPackageObjects()[0]);
+    EXPECT_EQ(obj2, p.getRequiredPackageObjects()[1]);
+
+    EXPECT_FALSE(p.resolveRequiredPackage("unknown", nullptr));
+}
+
+TEST_F(PackageTest, AllRequirementsResolved) {
+    Package p;
+    p.addRequiredPackage("dep1");
+    p.addRequiredPackage("dep2", std::make_shared<Package>());
+
+    EXPECT_FALSE(p.areAllRequirementsResolved());
+
+    p.resolveRequiredPackage("dep1", std::make_shared<Package>());
+    EXPECT_TRUE(p.areAllRequirementsResolved());
+}
+
+TEST_F(PackageTest, InputFromStream) {
+    Package p;
+
+    std::istringstream input(
+        "1\n"                  // type: AUXILIARY
+        "MyPackage\n"          // name
+        "MyPublisher\n"        // publisher
+        "5\n"                  // current version
+        "10\n"                 // last version
+        "1\n"                  // installed: yes
+        "2\n"                  // number of deps
+        "dep1\n"
+        "dep2\n"
+    );
+    std::ostringstream output;
+
+    p.input(input, output);
+
+    EXPECT_EQ(PackageType::AUXILIARY, p.getType());
+    EXPECT_EQ("MyPackage", p.getName());
+    EXPECT_EQ("MyPublisher", p.getPublisher());
+    EXPECT_EQ(5u, p.getVersion());
+    EXPECT_EQ(10u, p.getLastVersion());
+    EXPECT_TRUE(p.isInstalled());
+    ASSERT_EQ(2u, p.getRequiredPackageNames().size());
+    EXPECT_EQ("dep1", p.getRequiredPackageNames()[0]);
+    EXPECT_EQ("dep2", p.getRequiredPackageNames()[1]);
+}
+
+TEST_F(PackageTest, OutputToStream) {
+    Package p(PackageType::AUXILIARY, "TestPkg", "TestPub", 15, 8, {"dep1", "dep2"}, {}, true);
+    auto obj = std::make_shared<Package>();
+    p.resolveRequiredPackage("dep1", obj);
+
+    std::ostringstream os;
+    p.output(os);
+
+    std::string out = os.str();
+    EXPECT_NE(out.find("Package Type: AUXILIARY"), std::string::npos);
+    EXPECT_NE(out.find("Name: TestPkg"), std::string::npos);
+    EXPECT_NE(out.find("Publisher: TestPub"), std::string::npos);
+    EXPECT_NE(out.find("Current Version: 8"), std::string::npos);
+    EXPECT_NE(out.find("Last Version: 15"), std::string::npos);
+    EXPECT_NE(out.find("Installed: Yes"), std::string::npos);
+    EXPECT_NE(out.find("Required Packages (2):"), std::string::npos);
+    EXPECT_NE(out.find("1. dep1 [Object available]"), std::string::npos);
+    EXPECT_NE(out.find("2. dep2"), std::string::npos);
+}
+
+TEST_F(PackageTest, ExportFile) {
+    Package p(PackageType::AUXILIARY, "MyPkg", "MyPub", 20, 10, {"depA", "depB"}, {}, false);
+
     std::ostringstream os;
     p.export_file(os);
-    std::string exported = os.str();
 
-    // exported format begins with type integer + newline then lines of fields - matches export_file code
-    // Now simulate reading (the class load_file expects lines without empty lines)
-    std::istringstream is(exported);
+    std::string expected =
+        "1\n"
+        "MyPkg\n"
+        "MyPub\n"
+        "10\n"
+        "20\n"
+        "0\n"
+        "2\n"
+        "depA\n"
+        "depB\n";
 
-    // Create an empty Package object and call load_file
-    Package loaded;
-    loaded.load_file(is);
-
-    EXPECT_EQ(loaded.getName(), "name1");
-    EXPECT_EQ(loaded.getPublisher(), "mypub");
-    EXPECT_EQ(loaded.getCurrentVersion(), 3u);
-    EXPECT_EQ(loaded.getLastVersion(), 7u);
-    EXPECT_TRUE(loaded.isInstalled());
-    EXPECT_EQ(loaded.getRequiredPackageNames().size(), 2u);
-    EXPECT_EQ(loaded.getRequiredPackageNames()[0], "dep1");
-    EXPECT_EQ(loaded.getRequiredPackageNames()[1], "dep2");
+    EXPECT_EQ(expected, os.str());
 }
 
-TEST(PackageLoadFileThrowsOnTruncatedInput, MissingLines) {
-    // Build a truncated file: only name line (simulate missing other required lines)
-    std::string truncated =
-        std::to_string(static_cast<int>(PackageType::MAIN)) + "\n" +
-        "onlyname\n"; // missing publisher, versions, flags, etc.
+TEST_F(PackageTest, LoadFile) {
+    std::istringstream input(
+        "NAME\n"
+        "PUBLISHER\n"
+        "1\n"          // current version
+        "10\n"         // last version
+        "0\n"          // not installed
+        "2\n"          // 2 dependencies
+        "dependency1\n"
+        "dependency2\n"
+    );
 
-    std::istringstream is(truncated);
     Package p;
-    // load_file expects lines without empty lines and will throw if EOF encountered prematurely
-    EXPECT_THROW(p.load_file(is), std::runtime_error);
+    p.load_file(input);
+
+    EXPECT_EQ(PackageType::MAIN, p.getType());
+    EXPECT_EQ("NAME", p.getName());
+    EXPECT_EQ("PUBLISHER", p.getPublisher());
+    EXPECT_EQ(1u, p.getVersion());
+    EXPECT_EQ(10u, p.getLastVersion());
+    EXPECT_FALSE(p.isInstalled());
+    ASSERT_EQ(2u, p.getRequiredPackageNames().size());
+    EXPECT_EQ("dependency1", p.getRequiredPackageNames()[0]);
+    EXPECT_EQ("dependency2", p.getRequiredPackageNames()[1]);
+    EXPECT_TRUE(p.getRequiredPackageObjects().empty());
 }
 
-TEST(PackageInputOutput, InputReadsAndOutputContainsValues) {
-    // Compose an input stream that mimics the console interaction expected by input()
-    // Format (lines):
-    // typeInt\n
-    // name\n
-    // publisher\n
-    // currentVersion\n
-    // lastVersion\n
-    // installedInt\n
-    // numRequirements\n
-    // dep1\n
-    // dep2\n
-    std::ostringstream in_builder;
-    in_builder << 0 << "\n";                  // type 0 = MAIN
-    in_builder << "InteractiveName\n";
-    in_builder << "ThePublisher\n";
-    in_builder << 4 << "\n";                  // currentVersion
-    in_builder << 6 << "\n";                  // lastVersion
-    in_builder << 1 << "\n";                  // installed
-    in_builder << 2 << "\n";                  // number of required packages
-    in_builder << "depX\n";
-    in_builder << "depY\n";
-
-    std::istringstream is(in_builder.str());
-    std::ostringstream os;
+TEST_F(PackageTest, LoadFileSkipsEmptyLines) {
+    std::istringstream input(
+        "\n"           // skipped
+        "\n"
+        "RealName\n"
+        "\n"           // empty line between name and publisher
+        "RealPub\n"
+        "5\n"
+        "8\n"
+        "1\n"
+        "0\n"          // no deps
+    );
 
     Package p;
-    p.input(is, os);
+    p.load_file(input);
 
-    // Verify fields read correctly
-    EXPECT_EQ(p.getName(), "InteractiveName");
-    EXPECT_EQ(p.getPublisher(), "ThePublisher");
-    EXPECT_EQ(p.getCurrentVersion(), 4u);
-    EXPECT_EQ(p.getLastVersion(), 6u);
+    EXPECT_EQ(PackageType::MAIN, p.getType());
+    EXPECT_EQ("RealName", p.getName());
+    EXPECT_EQ("RealPub", p.getPublisher());
+    EXPECT_EQ(5u, p.getVersion());
+    EXPECT_EQ(8u, p.getLastVersion());
     EXPECT_TRUE(p.isInstalled());
-    EXPECT_EQ(p.getRequiredPackageNames().size(), 2u);
-    EXPECT_EQ(p.getRequiredPackageNames()[0], "depX");
-    EXPECT_EQ(p.getRequiredPackageNames()[1], "depY");
-
-    // Check output() contains some expected textual fragments
-    std::ostringstream out;
-    p.output(out);
-    std::string outStr = out.str();
-    EXPECT_NE(outStr.find("Name: InteractiveName"), std::string::npos);
-    EXPECT_NE(outStr.find("Publisher: ThePublisher"), std::string::npos);
-    EXPECT_NE(outStr.find("Required Packages (2):"), std::string::npos);
+    EXPECT_TRUE(p.getRequiredPackageNames().empty());
 }
 
-TEST(PackageRequirementsManipulation, AddRemoveResolveAndAreAllResolved) {
-    Package mainPkg(PackageType::MAIN, "main", "pub", 2, 1, {"auxA", "auxB"}, {}, false);
+TEST_F(PackageTest, LoadFileThrowsOnUnexpectedEOF) {
+    std::istringstream input("1\nNAME\n");
 
-    // Initially required names present, objects empty
-    EXPECT_EQ(mainPkg.getRequiredPackageNames().size(), 2u);
-    EXPECT_EQ(mainPkg.getRequiredPackageObjects().size(), 0u);
-    EXPECT_FALSE(mainPkg.areAllRequirementsResolved());
-
-    // addRequiredPackage appends to both lists
-    mainPkg.addRequiredPackage("auxC", nullptr);
-    EXPECT_EQ(mainPkg.getRequiredPackageNames().back(), "auxC");
-    EXPECT_EQ(mainPkg.getRequiredPackageObjects().size(), 1u);
-    EXPECT_FALSE(mainPkg.areAllRequirementsResolved());
-
-    // resolveRequiredPackage: when index exists in requiredPackageNames and requiredPackageObjects has element, set it
-    // Prepare fake IPackageBase to resolve
-    struct Dummy : IPackageBase {
-        PackageType t{PackageType::AUXILIARY}; std::string n;
-        Dummy(std::string s):n(std::move(s)){}
-        PackageType getType() const override { return t; }
-        std::string getName() const override { return n; }
-        size_t getVersion() const override { return 1; }
-        bool isInstalled() const override { return false; }
-        void setInstalled(bool) override {}
-        void input(std::istream&, std::ostream&) override {}
-        void output(std::ostream&) override {}
-        void load_file(std::istream&) override {}
-        void export_file(std::ostream&) override {}
-    };
-
-    auto dummyA = std::make_shared<Dummy>("auxA");
-    auto dummyB = std::make_shared<Dummy>("auxB");
-
-    // Resolve "auxA" (index 0) but requiredPackageObjects currently shorter => resolveRequiredPackage must push
-    EXPECT_TRUE(mainPkg.resolveRequiredPackage("auxA", dummyA));
-    // After that, objects vector must contain dummyA at index 0
-    const auto& objs = mainPkg.getRequiredPackageObjects();
-    ASSERT_GT(objs.size(), 0u);
-    EXPECT_EQ(objs[0]->getName(), "auxA");
-
-    // Resolve "auxB" similarly
-    EXPECT_TRUE(mainPkg.resolveRequiredPackage("auxB", dummyB));
-    EXPECT_EQ(mainPkg.getRequiredPackageObjects().size(), 2u);
-    EXPECT_EQ(mainPkg.getRequiredPackageObjects()[1]->getName(), "auxB");
-
-    // Now areAllRequirementsResolved should still be false because auxC requires object index 2 which is nullptr
-    EXPECT_FALSE(mainPkg.areAllRequirementsResolved());
-
-    // Provide resolution for auxC
-    auto dummyC = std::make_shared<Dummy>("auxC");
-    EXPECT_TRUE(mainPkg.resolveRequiredPackage("auxC", dummyC));
-    EXPECT_TRUE(mainPkg.areAllRequirementsResolved());
-
-    // Test removeRequiredPackage removes both name and object (where present)
-    EXPECT_TRUE(mainPkg.removeRequiredPackage("auxB")); // should remove auxB and its object
-    // auxB gone
-    auto namesAfter = mainPkg.getRequiredPackageNames();
-    EXPECT_EQ(find(namesAfter.begin(), namesAfter.end(), "auxB"), namesAfter.end());
-    // object list sizes should have adjusted accordingly (either decreased or kept consistent)
-}
-
-TEST(PackageResolveBehaviourReplaceExisting, ReplaceObjectWhenIndexExists) {
-    // create package with required names and objects vector length already matching
-    vector<string> names = {"x", "y"};
-    vector<shared_ptr<IPackageBase>> objs = { nullptr, nullptr };
-    Package p(PackageType::MAIN, "t", "p", 5, 1, names, objs, false);
-
-    struct D : IPackageBase {
-        std::string n; D(std::string s):n(std::move(s)){}
-        PackageType getType() const override { return PackageType::AUXILIARY; }
-        std::string getName() const override { return n; }
-        size_t getVersion() const override { return 1; }
-        bool isInstalled() const override { return false; }
-        void setInstalled(bool) override {}
-        void input(std::istream&, std::ostream&) override {}
-        void output(std::ostream&) override {}
-        void load_file(std::istream&) override {}
-        void export_file(std::ostream&) override {}
-    };
-
-    auto a = make_shared<D>("x");
-    EXPECT_TRUE(p.resolveRequiredPackage("x", a));
-    EXPECT_EQ(p.getRequiredPackageObjects().size(), 2u);
-    EXPECT_EQ(p.getRequiredPackageObjects()[0]->getName(), "x");
+    Package p;
+    EXPECT_THROW(p.load_file(input), std::runtime_error);
 }
 
 int main(int argc, char **argv) {

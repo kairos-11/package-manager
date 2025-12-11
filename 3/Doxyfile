@@ -1,12 +1,12 @@
 # ========================================
 # DOXYFILE: Полная генерация UML
-# Проект: Game Engine (C++)
+# Проект: Package Manager (C++)
 # ========================================
 
 # === Общие настройки ===
-PROJECT_NAME           = "Game Engine"
+PROJECT_NAME           = "Package Manager"
 PROJECT_NUMBER         = "1.0"
-PROJECT_BRIEF          = "2D Survival Game with AI, Inventory, Combat"
+PROJECT_BRIEF          = "Package manager with GUI"
 OUTPUT_DIRECTORY       = docs
 CREATE_SUBDIRS         = YES
 OUTPUT_LANGUAGE        = Russian

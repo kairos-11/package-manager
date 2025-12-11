@@ -40,6 +40,7 @@ PackageWindow::PackageWindow(QWidget *parent)
     btnLoad = new QPushButton("Load");
     btnSave = new QPushButton("Save");
     btnEdit = new QPushButton("Edit");
+    btnUpdateAll = new QPushButton("Update System");
     
 
     layout->addWidget(table);
@@ -49,6 +50,7 @@ PackageWindow::PackageWindow(QWidget *parent)
     layout->addWidget(btnEdit);
     layout->addWidget(btnInstall);
     layout->addWidget(btnUninstall);
+    layout->addWidget(btnUpdateAll);
     layout->addWidget(btnLoad);
     layout->addWidget(btnSave);
     layout->setStretchFactor(table, 1);
@@ -62,9 +64,29 @@ PackageWindow::PackageWindow(QWidget *parent)
     connect(btnRemove, &QPushButton::clicked, this, &PackageWindow::onRemoveClicked);
     connect(btnLoad, &QPushButton::clicked, this, &PackageWindow::onLoadClicked);
     connect(btnSave, &QPushButton::clicked, this, &PackageWindow::onSaveClicked);
+    connect(btnUpdateAll, &QPushButton::clicked, this, &PackageWindow::onUpdateAllClicked);
 
     refreshTable();
 }
+
+void PackageWindow::onUpdateAllClicked() {
+    auto updates = controller.updateSystem();
+    
+    if (updates.empty()) {
+        QMessageBox::information(this, "Update System", "No packages were updated.");
+        return;
+    }
+
+    QString msg = "Updated packages:\n\n";
+
+    for (const auto& u : updates)
+        msg += QString::fromStdString(u) + "\n";
+
+    QMessageBox::information(this, "Update System", msg);
+
+    refreshTable();
+}
+
 
 void PackageWindow::refreshTable() {
     auto list = controller.getAll();
@@ -83,7 +105,6 @@ void PackageWindow::refreshTable() {
         table->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(p->getName())));
         table->setItem(row, 2, new QTableWidgetItem(QString::number(p->getVersion())));
 
-        // last version only exists for non-empty
         size_t last = 0;
         if (auto real = std::dynamic_pointer_cast<Package>(p))
             last = real->getLastVersion();
@@ -113,9 +134,10 @@ void PackageWindow::onEditClicked() {
 
     if (pkg->getType() == PackageType::EMPTY)
         controller.removePackage(pkg->getName());
-    else
+    else{
+        controller.uninstall(pkg->getName());
         controller.removePackage(pkg->getName(), pkg->getVersion());
-
+    }
 
     if (dlg.resultType == PackageType::EMPTY)
         controller.addPackage(std::make_shared<EmptyPackage>(dlg.linkedName));
