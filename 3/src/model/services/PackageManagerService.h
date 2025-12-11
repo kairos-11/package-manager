@@ -105,17 +105,21 @@ private:
      * @return true если удаление успешно, false в противном случае
      */
     bool uninstallPackageHelper(const std::string& packageName, size_t version, 
-                               std::unordered_set<std::string>& uninstalled, bool removeAuxiliary) {
+                               std::unordered_set<std::string>& uninstalled, bool removeAuxiliary, const std::string& prev = "", size_t prev_version = 0) {
         
         std::string packageKey = packageName + "_" + std::to_string(version);
         
         if (uninstalled.find(packageKey) != uninstalled.end()) {
             return true;
         }
+
+        if (isPackageReferenced(packageName, version, prev, prev_version)){
+            throw std::runtime_error("Package " + packageName + " is referenced by others. ");
+        }
         
         auto package = repository->getPackage(packageName, version);
         if (!package) {
-            return false;
+            throw std::runtime_error("Package " + packageName + " not found ");
         }
         
         
@@ -125,13 +129,13 @@ private:
             return true;
         }
          
-        if (package->getType() == PackageType::MAIN && removeAuxiliary) {
+        if (package->getType() != PackageType::EMPTY && removeAuxiliary) {
             if (auto concretePkg = std::dynamic_pointer_cast<Package>(package)) {
                 const auto& requiredObjects = concretePkg->getRequiredPackageObjects();
                 for (const auto& dep : requiredObjects) {
                     if (dep && dep->isInstalled()) {
                         if (!isPackageReferenced(dep->getName(), dep->getVersion(), packageName, version)) {
-                            uninstallPackageHelper(dep->getName(), dep->getVersion(), uninstalled, removeAuxiliary);
+                            uninstallPackageHelper(dep->getName(), dep->getVersion(), uninstalled, removeAuxiliary, packageName, version);
                         }
                     }
                 }
