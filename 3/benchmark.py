@@ -38,7 +38,7 @@ for threads in df['threads'].unique():
 
 ax1.set_xlabel('Размер задачи (N)', fontsize=12)
 ax1.set_ylabel('Время выполнения (мс)', fontsize=12)
-ax1.set_title('Сравнение времени выполнения: Single-threaded vs Parallel (сглажено)', fontsize=14, fontweight='bold')
+ax1.set_title('Сравнение времени выполнения: Single-threaded vs Parallel', fontsize=14, fontweight='bold')
 ax1.grid(True, alpha=0.3)
 ax1.legend(loc='upper left', fontsize=10, ncol=2)
 ax1.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f'{int(x/1000)}K'))
@@ -56,7 +56,7 @@ for threads in df['threads'].unique():
 ax2.axhline(y=1, color='black', linestyle=':', alpha=0.5, linewidth=1)
 ax2.set_xlabel('Размер задачи (N)', fontsize=12)
 ax2.set_ylabel('Коэффициент ускорения', fontsize=12)
-ax2.set_title('Зависимость ускорения от размера задачи (сглажено)', fontsize=14, fontweight='bold')
+ax2.set_title('Зависимость ускорения от размера задачи', fontsize=14, fontweight='bold')
 ax2.grid(True, alpha=0.3)
 ax2.legend(loc='best', fontsize=10)
 ax2.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f'{int(x/1000)}K'))
