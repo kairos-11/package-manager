@@ -25,6 +25,7 @@ private slots:
     void onInfoClicked();
     void onEditClicked();
     void onUpdateAllClicked();
+    void onCleanUnusedClicked();
 
 private:
     PackageController controller;
@@ -43,6 +44,7 @@ private:
     QPushButton *btnInfo;
     QPushButton *btnEdit;
     QPushButton *btnUpdateAll;
+    QPushButton *btnCleanUnused;
 };
 
 #endif // PACKAGEWINDOW_H

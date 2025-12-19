@@ -41,6 +41,7 @@ PackageWindow::PackageWindow(QWidget *parent)
     btnSave = new QPushButton("Save");
     btnEdit = new QPushButton("Edit");
     btnUpdateAll = new QPushButton("Update System");
+    btnCleanUnused = new QPushButton("Clean Unused Packages");
     
 
     layout->addWidget(table);
@@ -51,6 +52,7 @@ PackageWindow::PackageWindow(QWidget *parent)
     layout->addWidget(btnInstall);
     layout->addWidget(btnUninstall);
     layout->addWidget(btnUpdateAll);
+    layout->addWidget(btnCleanUnused);
     layout->addWidget(btnLoad);
     layout->addWidget(btnSave);
     layout->setStretchFactor(table, 1);
@@ -65,6 +67,7 @@ PackageWindow::PackageWindow(QWidget *parent)
     connect(btnLoad, &QPushButton::clicked, this, &PackageWindow::onLoadClicked);
     connect(btnSave, &QPushButton::clicked, this, &PackageWindow::onSaveClicked);
     connect(btnUpdateAll, &QPushButton::clicked, this, &PackageWindow::onUpdateAllClicked);
+    connect(btnCleanUnused, &QPushButton::clicked, this, &PackageWindow::onCleanUnusedClicked);
 
     refreshTable();
 }
@@ -87,6 +90,13 @@ void PackageWindow::onUpdateAllClicked() {
     refreshTable();
 }
 
+void PackageWindow::onCleanUnusedClicked() {
+    controller.cleanAux();
+
+    QMessageBox::information(this, "Clean Unused Packages", "Done");
+
+    refreshTable();
+}
 
 void PackageWindow::refreshTable() {
     auto list = controller.getAll();

@@ -15,6 +15,8 @@
 #include <string>
 #include <unordered_set>
 #include <iostream>
+#include <thread>
+#include <mutex>
 
 
 /**
@@ -119,8 +121,9 @@ public:
      * @note Для MAIN и AUXILIARY пакетов автоматически разрешаются зависимости
      * @note Для EMPTY пакетов автоматически устанавливается ссылка на связанный пакет
      */
-    void addPackage(std::shared_ptr<IPackageBase> package) {
+    void addPackage(std::shared_ptr<IPackageBase> package, bool checkCycles = true) {
         if (!package) return;
+
         std::pair<std::string, size_t> key = {package->getName(), package->getVersion()};
 
         if (package->getType() == PackageType::EMPTY) {
@@ -130,28 +133,28 @@ public:
             auto real = getLatestVersion(linked);
             if (real) empty->setLinkedPackage(real);
         }
+        
 
 
-        auto allPackages = getAllPackages();
-        for (auto& pkg : allPackages) {
-            if (pkg->getType() == PackageType::EMPTY) continue;
-            auto concrete = std::dynamic_pointer_cast<Package>(pkg);
-            if (!concrete) continue;
-            const auto &req = concrete->getRequiredPackageNames();
-            if (std::find(req.begin(), req.end(), package->getName()) != req.end()) {
-                concrete->resolveRequiredPackage(package->getName(), package);
+        // auto allPackages = getAllPackages();
+        // for (auto& pkg : allPackages) {
+        //     if (pkg->getType() == PackageType::EMPTY) continue;
+        //     auto concrete = std::dynamic_pointer_cast<Package>(pkg);
+        //     if (!concrete) continue;
+        //     const auto &req = concrete->getRequiredPackageNames();
+        //     if (std::find(req.begin(), req.end(), package->getName()) != req.end()) {
+        //         concrete->resolveRequiredPackage(package->getName(), package);
+        //     }
+        // }
+
+        if (auto concrete = std::dynamic_pointer_cast<Package>(package)) {
+            for (const auto& depName : concrete->getRequiredPackageNames()) {
+                auto dep = getLatestVersion(depName);
+                if (dep)
+                    concrete->resolveRequiredPackage(depName, dep);
             }
         }
 
-        if (auto concretePackage = std::dynamic_pointer_cast<Package>(package)) {
-            const auto& requiredNames = concretePackage->getRequiredPackageNames();
-            for (const auto& reqName : requiredNames) {
-                auto reqPackage = getLatestVersion(reqName);
-                if (reqPackage) {
-                    concretePackage->resolveRequiredPackage(reqName, reqPackage);
-                }
-            }
-        }
 
         auto cleanupReferencesTo = [&](const std::string& removedName) {
             for (auto it = packages.begin(); it != packages.end(); ++it) {
@@ -176,7 +179,7 @@ public:
         } else {
             packages.insert(key, package);
 
-            if (hasCycles()) {
+            if (checkCycles && hasCycles()) {
                 packages.erase(key);
 
                 cleanupReferencesTo(package->getName());
@@ -400,7 +403,7 @@ public:
     }
 
     /**
-     * @brief **WIP** Получить неиспользуемые вспомогательные пакеты
+     * @brief Получить неиспользуемые вспомогательные пакеты
      * 
      * Возвращает все AUXILIARY пакеты, которые не требуются ни одному MAIN пакету.
      * 
@@ -413,7 +416,7 @@ public:
         std::unordered_set<std::string> usedAuxiliaryPackages;
         for (auto it = packages.begin(); it != packages.end(); ++it) {
             const auto& pkg = it->second;
-            if (pkg->getType() == PackageType::MAIN) {
+            if (pkg->getType() != PackageType::EMPTY) {
                 if (auto concretePackage = std::dynamic_pointer_cast<Package>(pkg)) {
                     const auto& requiredNames = concretePackage->getRequiredPackageNames();
                     usedAuxiliaryPackages.insert(requiredNames.begin(), requiredNames.end());
@@ -430,6 +433,82 @@ public:
         }
         return result;
     
+    }
+
+    /**
+     * @brief Получить неиспользуемые вспомогательные пакеты многопоточно
+     * 
+     * Возвращает все AUXILIARY пакеты, которые не требуются ни одному MAIN пакету.
+     * 
+     * @return std::vector<std::shared_ptr<IPackageBase>> Вектор неиспользуемых вспомогательных пакетов
+     * 
+     * @note EMPTY пакеты не включаются в результат
+     */
+    std::vector<std::shared_ptr<IPackageBase>> getUnusedPackagesParallel(size_t threadCount = std::thread::hardware_concurrency()) const {
+        auto allPackages = getAllPackages();
+        if (allPackages.empty()) return {};
+        
+        if (threadCount < 1) threadCount = 1;
+        std::vector<std::unordered_set<std::string>> local_used(threadCount);
+        
+        std::vector<std::thread> threads;
+        size_t chunk_size = (allPackages.size() + threadCount - 1) / threadCount;
+        
+        for (size_t t = 0; t < threadCount; ++t) {
+            size_t begin = t * chunk_size;
+            size_t end = std::min(begin + chunk_size, allPackages.size());
+            if (begin >= end) continue;
+            
+            threads.emplace_back([&, t, begin, end] {
+                auto& local = local_used[t];
+                for (size_t i = begin; i < end; ++i) {
+                    const auto& pkg = allPackages[i];
+                    if (pkg->getType() != PackageType::EMPTY) {
+                        if (auto concrete = std::dynamic_pointer_cast<Package>(pkg)) {
+                            const auto& req = concrete->getRequiredPackageNames();
+                            local.insert(req.begin(), req.end());
+                        }
+                    }
+                }
+            });
+        }
+        
+        for (auto& th : threads) th.join();
+        
+        std::unordered_set<std::string> usedAux;
+        for (auto& local : local_used) {
+            usedAux.insert(std::make_move_iterator(local.begin()), std::make_move_iterator(local.end()));
+            local.clear();
+        }
+        
+        std::vector<std::vector<std::shared_ptr<IPackageBase>>> local_results(threadCount);
+        threads.clear();
+        
+        for (size_t t = 0; t < threadCount; ++t) {
+            size_t begin = t * chunk_size;
+            size_t end = std::min(begin + chunk_size, allPackages.size());
+            if (begin >= end) continue;
+            
+            threads.emplace_back([&, t, begin, end] {
+                auto& local_res = local_results[t];
+                for (size_t i = begin; i < end; ++i) {
+                    const auto& pkg = allPackages[i];
+                    if (pkg->getType() == PackageType::AUXILIARY &&
+                        usedAux.find(pkg->getName()) == usedAux.end()) {
+                        local_res.push_back(pkg);
+                    }
+                }
+            });
+        }
+        
+        for (auto& th : threads) th.join();
+        
+        std::vector<std::shared_ptr<IPackageBase>> result;
+        for (auto& local : local_results) {
+            result.insert(result.end(), std::make_move_iterator(local.begin()), std::make_move_iterator(local.end()));
+        }
+        
+        return result;
     }
 
     /**

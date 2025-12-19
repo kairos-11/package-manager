@@ -43,7 +43,6 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 # Simple GoogleTest setup
 enable_testing()
 
-# Option 1: Use system-installed GTest (simpler)
 find_package(GTest REQUIRED)
 
 # Option 2: Or use FetchContent if GTest is not installed
@@ -106,6 +105,12 @@ add_executable(
     ${TEST_SOURCES}
     ${MODEL_SOURCES}
 )
+
+add_executable(benchmark_clean_unused
+    benchmark/clean_unused.cpp
+)
+
+target_link_libraries(benchmark_clean_unused pthread)
 
 # Include directories for tests
 target_include_directories(PackageManagerTests PRIVATE

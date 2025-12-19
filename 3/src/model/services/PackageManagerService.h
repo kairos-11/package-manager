@@ -33,7 +33,6 @@
 class PackageManagerService {
 private:
     std::unique_ptr<PackageRepository> repository; /**< Репозиторий для хранения пакетов */
-    //static std::mutex cleanupMutex;
 
 
     /**
@@ -856,7 +855,7 @@ public:
     }
 
     /**
-     * @brief WIP Очистить неиспользуемые вспомогательные пакеты
+     * @brief Очистить неиспользуемые вспомогательные пакеты
      * 
      * Помечает как не установленные все вспомогательные пакеты,
      * которые не используются ни одним установленным MAIN пакетом.
@@ -864,6 +863,22 @@ public:
     void cleanUnusedAuxiliaryPackages() {
         auto unusedPackages = repository->getUnusedPackages();
         for (const auto& pkg : unusedPackages) {
+            if (pkg->isInstalled()) {
+                pkg->setInstalled(false);
+            }
+        }
+    }
+
+    /**
+     * @brief Очистить неиспользуемые вспомогательные пакеты многопоточно
+     * 
+     * Помечает как не установленные все вспомогательные пакеты,
+     * которые не используются ни одним установленным MAIN пакетом.
+     */
+    void cleanUnusedAuxiliaryPackagesParallel(size_t threadCount = std::thread::hardware_concurrency()) {
+        auto unused = repository->getUnusedPackagesParallel(threadCount);
+
+        for (const auto& pkg : unused) {
             if (pkg->isInstalled()) {
                 pkg->setInstalled(false);
             }
