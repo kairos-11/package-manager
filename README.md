@@ -100,7 +100,7 @@
 
 ```bash
 # Клонирование репозитория
-git clone https://github.com/yourusername/package-manager.git
+git clone https://github.com/kairos-11/package-manager.git
 cd package-manager
 
 # Создание директории для сборки
